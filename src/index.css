@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* ---------- Custom utilities ---------- */
+@layer utilities {
+  .bg-hero-radial {
+    background-image: radial-gradient(
+      ellipse at top,
+      var(--tw-gradient-stops)
+    );
+  }
+}
+
+/* ---------- Base styles ---------- */
+:root {
+  --font-primary: "Quicksand", sans-serif;
+}
+
+html,
+body {
+  font-family: var(--font-primary);
+  margin: 0;
+  padding: 0;
+}
+
+/* Improves first paint & Lighthouse FCP */
+.hero-critical {
+  contain: paint;
+}
+
+/* Accessibility: reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Form utilities ---------- */
+.input {
+  @apply w-full px-4 py-3 rounded-xl border-2 border-stone-200 focus:border-cyan-500 focus:outline-none;
+}
+
+.error {
+  @apply text-sm text-red-600 mt-1;
+}
+
+.button {
+  @apply bg-cyan-500 text-white font-semibold px-6 py-3 rounded-xl hover:bg-cyan-600 transition;
+}
