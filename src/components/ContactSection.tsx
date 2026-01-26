@@ -240,7 +240,7 @@ export default function ContactSection() {
               {/* Contact Info */}
               <div className="mt-2 md:mt-12 pt-8 border-t border-stone-200 space-y-3 md:space-y-0 grid grid-cols-1 md:grid-cols-2 text-md text-stone-700">
                 <ContactItem icon={<Mail />} text="newtechedu01@gmail.com" />
-                <ContactItem icon={<Phone />} text="+91 9973146615 , +91 9876543210" />
+                <ContactItem icon={<Phone />} text="+91 9973146615" />
 
               </div>
             </div>
