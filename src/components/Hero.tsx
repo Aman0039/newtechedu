@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, memo } from "react";
 import { Link } from "react-router-dom";
 import {
   LaptopMinimal,
@@ -7,229 +7,236 @@ import {
   ChevronDown,
   Facebook,
   Instagram,
+  BadgeCheck,
 } from "lucide-react";
 
 const courses = ["ADCA+", "DCA", "Tally", "GST", "Typing & More.."] as const;
 
 const Hero: React.FC = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const lastValue = useRef(false);
+  const ticking = useRef(false);
 
+  /* 🔧 Defer scroll listener until browser is idle */
   useEffect(() => {
-    const onScroll = () => {
-      setShowScrollTop(window.scrollY > window.innerHeight);
+    const setupScroll = () => {
+      const onScroll = () => {
+        if (ticking.current) return;
+
+        ticking.current = true;
+        requestAnimationFrame(() => {
+          const shouldShow = window.scrollY > window.innerHeight;
+
+          if (lastValue.current !== shouldShow) {
+            lastValue.current = shouldShow;
+            setShowScrollTop(shouldShow);
+          }
+
+          ticking.current = false;
+        });
+      };
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    if ("requestIdleCallback" in window) {
+      (window as any).requestIdleCallback(setupScroll);
+    } else {
+      setTimeout(setupScroll, 1200);
+    }
   }, []);
 
-  const scrollToTop = () =>
-    window.scrollTo({ top: 0, behavior: "smooth" });
-
   return (
-    <section
-      className="
-        relative
-        min-h-[100svh]
-        flex
-        flex-col
-        justify-center
-        px-5
-        sm:px-6
-        py-16
-        sm:py-20
-        overflow-hidden
-        select-none
-      "
-    >
-      {/* BACKGROUND */}
+    <section className="select-none relative min-h-[100svh] overflow-hidden">
+      {/* Background (LCP optimized) */}
       <img
         src="/images/bgimg.webp"
         alt=""
-        aria-hidden="true"
+        aria-hidden
         width={1920}
         height={1080}
-        fetchPriority="high"
         decoding="async"
-        onError={(e) => {
-          (e.currentTarget as HTMLImageElement).src = "/images/bgimg.jpg";
-        }}
+        fetchPriority="high"
         className="absolute inset-0 w-full h-full object-cover -z-10"
       />
-
       <div className="absolute inset-0 bg-white/75 -z-10" />
 
-      {/* MAIN CONTENT */}
-      <div className="relative my-auto max-w-7xl mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      {/* Container */}
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
           {/* LEFT */}
-          <div className="text-center lg:text-left">
-            <div className="flex items-center justify-center lg:justify-start gap-4 mb-3">
-              <div className="p-2 rounded-xl bg-white border shadow-md">
-                <LaptopMinimal className="w-12 h-12 text-stone-900" />
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-4 mb-4">
+              <div className="p-3 rounded-xl bg-white border shadow-sm">
+                <LaptopMinimal className="w-10 h-10 text-stone-900" />
               </div>
 
-              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold leading-none">
-                <span className="text-stone-900">New</span>
-                <span className="ml-1 bg-gradient-to-r from-stone-800 to-stone-700 bg-clip-text text-transparent">
-                  Tech
-                </span>
-                <p className="text-sm font-semibold tracking-wide text-gray-700 italic">
-                  Computer Training Center
+              <div>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight">
+                  <span className="text-stone-900">New</span>{" "}
+                  <span className="bg-gradient-to-r from-stone-800 to-stone-700 bg-clip-text text-transparent">
+                    Tech
+                  </span>
+                </h1>
+                <p className="text-sm font-semibold text-gray-700 italic">
+                  Computer Education Center
                 </p>
-              </h1>
+              </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 justify-center lg:justify-start mb-6">
-              {courses.map((course) => (
+            <div className="flex flex-wrap gap-2 mb-6">
+              {courses.map((c) => (
                 <span
-                  key={course}
-                  className="px-3 py-1 rounded-full text-xs font-semibold bg-stone-800 text-white"
+                  key={c}
+                  className="px-3 py-1 text-xs font-semibold rounded-full bg-stone-800/90 text-white"
                 >
-                  {course}
+                  {c}
                 </span>
               ))}
             </div>
 
-            <p className="text-base sm:text-lg text-gray-800 max-w-xl mx-auto lg:mx-0">
-              Learn practical computer skills with{" "}
-              <span className="font-semibold text-gray-900">
-                job-oriented courses
-              </span>{" "}
-              designed to build confidence and career readiness.
-            </p>
+            <div className="max-w-l font-semibold md:w-92 rounded-xl bg-white/70 border border-stone-200 px-4 py-3 space-y-2 text-xs md:text-sm lg:md sm:text-base text-gray-800">
+              <TrustItem icon={BadgeCheck} text="Government Registered" />
+              <TrustItem
+                icon={ShieldCheck}
+                text="ISO Certified Computer Education Center"
+              />
+              <TrustItem
+                icon={BadgeCheck}
+                text="Focused on Skill Development"
+              />
+            </div>
 
-            <div className="mt-8">
-              <ActionButtons />
+            <div className="mt-8 flex flex-col sm:flex-row gap-4">
+              <Link
+                to="/courses"
+                className="px-6 py-3 rounded-lg bg-stone-800 text-white font-semibold hover:bg-stone-900 transition"
+              >
+                Explore Courses
+              </Link>
+
+              <Link
+                to="/verify-certificate"
+                className="px-6 py-3 rounded-lg bg-white border font-semibold text-stone-800 hover:bg-stone-100 transition inline-flex items-center"
+              >
+                <ShieldCheck className="w-5 h-5 mr-2" />
+                Verify Certificate
+              </Link>
             </div>
           </div>
 
-          {/* RIGHT (Desktop Only) */}
-          <div className="hidden lg:flex justify-end">
+          <div className="flex justify-start md:justify-end">
             <DirectorCard />
           </div>
         </div>
 
-        {/* MOBILE DIRECTOR */}
-        <div className="mt-14 lg:hidden">
-          <DirectorCard />
+        {/* SOCIAL */}
+        <div className="mt-24 grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
+          <div className="max-w-2xl flex flex-col gap-4 justify-center items-center lg:items-start">
+            <p className="text-sm font-semibold bg-white/70 px-4 py-2 rounded-xl">
+              Follow us on Social Media
+            </p>
+
+            <div className="flex gap-4">
+              <SocialLink href="https://www.facebook.com/share/p/1CofNvD86g/">
+                <Facebook className="w-5 h-5" />
+              </SocialLink>
+              <SocialLink href="https://www.instagram.com/new_tech_computer_education">
+                <Instagram className="w-5 h-5" />
+              </SocialLink>
+            </div>
+          </div>
+
+          <div className="flex justify-start md:justify-center lg:justify-end">
+            <p className="max-w-md hover:bg-emerald-100 text-sm sm:text-base font-semibold leading-relaxed bg-white border-l-7 border-cyan-700 rounded-lg px-4 py-3 text-gray-800">
+              Delivering{" "}
+              <span className="text-cyan-700">hands-on computer education</span>{" "}
+              with{" "}
+              <span className="text-cyan-700">
+                certified, job-ready programs
+              </span>{" "}
+              focused on{" "}
+              <span className="text-gray-900">
+                real-world skills and employability
+              </span>
+              .
+            </p>
+          </div>
         </div>
 
-        {/* SOCIAL + CTA */}
-        <div className="mt-14 flex flex-col items-center gap-8 text-center">
-          <SocialLinks />
-
+        <div className="mt-14 flex justify-center">
           <a
             href="#contact"
-            className="
-              px-10 py-3
-              rounded-lg
-              bg-cyan-800
-              text-white
-              font-semibold
-              hover:bg-cyan-900
-              transition
-            "
+            className="px-10 py-3 rounded-lg bg-cyan-800 text-white font-semibold hover:bg-cyan-900 transition"
           >
             Enquiry for Admission
           </a>
         </div>
       </div>
 
-      {/* SCROLL DOWN (LARGE SCREENS ONLY) */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center text-gray-700">
-        <span className="text-xs font-semibold tracking-wide mb-1">
-          Explore More
-        </span>
+        <span className="text-xs font-semibold mb-1">Explore More</span>
         <ChevronDown className="w-6 h-6 animate-bounce" />
       </div>
 
-      {/* SCROLL TO TOP */}
-      {showScrollTop && (
-        <button
-          onClick={scrollToTop}
-          className="fixed cursor-pointer bottom-6 right-6 z-50 bg-zinc-900 p-3 rounded-full shadow-xl"
-        >
-          <ChevronUp className="w-5 h-5 text-white" />
-        </button>
-      )}
+      {showScrollTop && <ScrollTopButton />}
     </section>
   );
 };
 
-/* -------------------- Director Card -------------------- */
-const DirectorCard: React.FC = () => (
-  <div className="w-full max-w-sm mx-auto bg-white rounded-2xl shadow-lg p-6 sm:p-8 text-center">
+/* ================= Memoized Components ================= */
+
+const TrustItem = memo(
+  ({ icon: Icon, text }: { icon: any; text: string }) => (
+    <div className="flex items-start gap-2">
+      <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 mt-0.5 shrink-0" />
+      <span className="leading-snug">{text}</span>
+    </div>
+  )
+);
+
+const DirectorCard = memo(() => (
+  <div className="w-full max-w-sm bg-white/80 font-semibold rounded-2xl shadow-lg p-6 text-center">
     <img
       src="/images/Director.webp"
-      alt="Director of NewTech"
-      width={160}
-      height={160}
-      loading="eager"
+      alt="Director"
+      width={128}
+      height={128}
       decoding="async"
-      className="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover mx-auto mb-4"
+      fetchPriority="low"
+      className="w-32 h-32 rounded-full object-cover mx-auto mb-4"
     />
-
-    <h3 className="text-lg font-semibold text-gray-900">
-      Mr. Satish Pathak
-    </h3>
-    <p className="text-sm text-gray-600 mb-2">
+    <h3 className="font-extrabold text-gray-900">Mr. Satish Pathak</h3>
+    <p className="text-sm text-gray-800 font-bold mb-2">
       Director & Lead Instructor
     </p>
-
-    <p className="text-sm text-gray-700 leading-relaxed">
+    <p className="text-sm text-gray-600 leading-relaxed">
       20+ years of experience in computer education focused on practical,
-      career-oriented training.
+      career-oriented learning.
     </p>
   </div>
-);
+));
 
-/* -------------------- Social Media -------------------- */
-const SocialLinks: React.FC = () => (
-  <div className="max-w-md flex flex-col items-center gap-3">
-    <p className="text-sm sm:text-base text-gray-700 font-medium">
-      Stay connected for updates, student achievements, and institute news
-    </p>
+const ScrollTopButton = memo(() => (
+  <button
+    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+    className="cursor-pointer fixed bottom-6 right-6 z-50 bg-zinc-900 p-3 rounded-full shadow-lg"
+  >
+    <ChevronUp className="w-5 h-5 text-white" />
+  </button>
+));
 
-    <div className="flex gap-4">
-      <a
-        href="https://www.facebook.com/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="p-3 rounded-full bg-white border shadow hover:bg-stone-100 transition"
-      >
-        <Facebook className="w-5 h-5 text-stone-800" />
-      </a>
-
-      <Link
-        to="https://www.instagram.com/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="p-3 rounded-full bg-white border shadow hover:bg-stone-100 transition"
-      >
-        <Instagram className="w-5 h-5 text-stone-800" />
-      </Link>
-    </div>
-  </div>
-);
-
-/* -------------------- Action Buttons -------------------- */
-const ActionButtons: React.FC = () => (
-  <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-    <Link
-      to="/courses"
-      className="px-6 py-3 rounded-lg bg-stone-800 text-white font-semibold hover:bg-stone-900 transition"
+const SocialLink = memo(
+  ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a
+      href={href}
+      target="_blank"
+      className="p-3 rounded-full bg-white border shadow hover:bg-stone-100 transition"
     >
-      Explore Courses
-    </Link>
-
-    <Link
-      to="/verify-certificate"
-      className="px-6 py-3 rounded-lg bg-white border text-stone-800 font-semibold hover:bg-stone-100 transition"
-    >
-      <ShieldCheck className="inline w-5 h-5 mr-2" />
-      Verify Certificate
-    </Link>
-  </div>
+      {children}
+    </a>
+  )
 );
 
 export default Hero;

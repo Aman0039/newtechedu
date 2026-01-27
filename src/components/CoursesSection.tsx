@@ -52,7 +52,7 @@ export default function CoursesSection() {
                 <h2 className="text-3xl md:text-4xl font-bold text-gradient-to-r from-stone-800 to-stone-600">
                   Explore Our Courses
                 </h2>
-                <div className="h-1 w-28 rounded-full bg-gradient-to-r from-rose-700/90 to-rose-500/80" />
+                <div className="h-1 w-28 rounded-full bg-rose-700/90" />
               </div>
             </div>
 
@@ -60,7 +60,7 @@ export default function CoursesSection() {
             <div className="mt-14 flex justify-center">
               <img
                 src="/images/bgimg.webp"
-                alt="Computer training courses"
+                alt="Computer courses"
                 loading="lazy"
                 width={720}
                 height={420}

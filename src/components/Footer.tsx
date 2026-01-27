@@ -24,7 +24,7 @@ export default function Footer() {
                 NewTech
               </h2>
               <p className="text-sm tracking-wide text-stone-400">
-                Computer Training Center
+                Computer Education Center
               </p>
             </div>
           </div>
@@ -42,7 +42,7 @@ export default function Footer() {
 
             <div className="flex items-center gap-1.5">
               <Phone className="h-3 w-3 shrink-0" />
-              <span>+91 9973146615</span>
+              <span>+91 9973146615 , +91 8544468241</span>
             </div>
           </div>
         </div>

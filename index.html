@@ -10,13 +10,31 @@
     <meta name="theme-color" content="#0f172a" />
     <meta name="color-scheme" content="light" />
 
-    <!-- Fonts: non-blocking -->
+    <!-- Preconnect (early) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Font preload (CRITICAL for FCP/LCP) -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap"
+    />
+
+    <!-- Non-blocking font stylesheet -->
     <link
       href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Favicon -->
     <link rel="icon" href="/favicon.ico" />
@@ -25,9 +43,10 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <!-- Reserve layout to prevent CLS -->
+    <div id="root" style="min-height: 100vh"></div>
 
-    <!-- App entry (non-blocking) -->
+    <!-- App entry -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

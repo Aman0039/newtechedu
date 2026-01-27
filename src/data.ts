@@ -57,7 +57,7 @@ export const features = [
         icon: Users,
         title: "Expert Instructors",
         description:
-            "Learn from industry professionals with 20+ years of experience",
+            "Learn from professionals with 20+ years of experience in Teaching",
         color: "from-cyan-500 to-blue-500",
     },
     {
@@ -76,9 +76,9 @@ export const features = [
     },
     {
         icon: Target,
-        title: "Carreer Focused",
+        title: "Career Focused",
         description:
-            "Practical training to help you land your dream job",
+            "Practical education to help you land your dream job",
         color: "from-purple-500 to-pink-500",
     },
 ];
@@ -88,7 +88,7 @@ export const courseDetails = [
         title: "ADCA+",
         duration: "12 Months",
         description:
-            "Advanced Diploma in Computer Applications with strong practical and career-oriented training",
+            "Advanced Diploma in Computer Applications with strong practical and career-oriented skills",
         topics: [
             "Computer Fundamentals",
             "Windows Operating System",
@@ -124,7 +124,7 @@ export const courseDetails = [
         title: "Tally & GST",
         duration: "6 Months",
         description:
-            "Practical accounting and GST training using Tally Prime",
+            "Comprehensive Tally ERP and GST course for accounting and taxation",
         topics: [
             "Accounting Fundamentals",
             "Tally Prime Basics",
@@ -160,7 +160,7 @@ export const courseDetails = [
         title: "GST",
         duration: "3 Months",
         description:
-            "Comprehensive GST training for tax compliance and accounting",
+            "Comprehensive GST course for tax compliance and accounting",
         topics: [
             "GST Fundamentals",
             "GST Registration",

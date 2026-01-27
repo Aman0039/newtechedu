@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Tailwind v4 font binding */
+:root {
+  --font-sans: "Quicksand", system-ui, sans-serif;
+  --font-primary: "Quicksand", system-ui, sans-serif;
+}
+
 /* ---------- Custom utilities ---------- */
 @layer utilities {
   .bg-hero-radial {
@@ -11,10 +17,6 @@
 }
 
 /* ---------- Base styles ---------- */
-:root {
-  --font-primary: "Quicksand", sans-serif;
-}
-
 html,
 body {
   font-family: var(--font-primary);
@@ -22,9 +24,14 @@ body {
   padding: 0;
 }
 
+/* Prevent CLS in SPA hydration */
+body {
+  min-height: 100vh;
+}
+
 /* Improves first paint & Lighthouse FCP */
 .hero-critical {
-  contain: paint;
+  contain: layout paint;
 }
 
 /* Accessibility: reduce motion */
@@ -46,4 +53,8 @@ body {
 
 .button {
   @apply bg-cyan-500 text-white font-semibold px-6 py-3 rounded-xl hover:bg-cyan-600 transition;
+}
+
+.button-secondary {
+  @apply bg-stone-800 text-white font-semibold px-6 py-3 rounded-xl hover:bg-stone-900 transition;
 }

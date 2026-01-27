@@ -52,7 +52,7 @@ export default function VerifyCertificate() {
   const [cooldown, setCooldown] = useState(false);
 
   const verifyCertificate = async () => {
-    const cleanedCertNo = certNo.trim();
+    const cleanedCertNo = certNo.trim().replace(/\s+/g, "");
     if (!cleanedCertNo || inputError || cooldown) return;
 
     setLoading(true);
@@ -62,7 +62,7 @@ export default function VerifyCertificate() {
     try {
       const QUERY = encodeURIComponent(`
         SELECT A, B, C, D, E, F, G
-        WHERE LOWER(A) = LOWER('${cleanedCertNo}')
+        WHERE A = ${cleanedCertNo}
         LIMIT 1
       `);
 
@@ -83,9 +83,7 @@ export default function VerifyCertificate() {
         Address: row.c[6]?.v ?? "",
       }));
 
-      const found = certificates.find(
-        (c) => c.CertificateNo.toLowerCase() === cleanedCertNo.toLowerCase()
-      );
+      const found = certificates[0] ?? null;
 
       if (found) {
         setResult(found);
@@ -119,10 +117,9 @@ export default function VerifyCertificate() {
           </h1>
 
           <p className="mt-2 text-sm sm:text-base font-semibold text-stone-600 italic">
-            Computer Training Center
+            Computer Education Center
           </p>
 
-          {/* ⭐ Fixed-height image to avoid CLS */}
           <div className="mt-10 flex justify-center">
             <img
               src="/images/certificate.proto.webp"
@@ -138,12 +135,10 @@ export default function VerifyCertificate() {
 
           <button
             onClick={() => navigate("/courses")}
-            className="rounded-lg border border-none mt-4 cursor-pointer px-6 py-2.5 text-sm text-white transition bg-stone-800 hover:bg-stone-900"
+            className="cursor-pointer rounded-lg mt-4 px-6 py-2.5 text-sm text-white bg-stone-800 hover:bg-stone-900"
           >
             View Courses
           </button>
-
-
         </header>
 
         {/* ================= VERIFY CARD ================= */}
@@ -181,18 +176,16 @@ export default function VerifyCertificate() {
             <button
               onClick={verifyCertificate}
               disabled={loading || cooldown || !!inputError || !certNo.trim()}
-              className="mt-4 w-full rounded-lg bg-stone-800 py-3 text-white font-medium transition hover:bg-stone-900 disabled:opacity-50"
+              className="mt-4 cursor-pointer w-full rounded-lg bg-stone-800 py-3 text-white font-medium hover:bg-stone-900 disabled:opacity-50"
             >
               {loading ? "Verifying..." : cooldown ? "Please wait..." : "Verify Certificate"}
             </button>
           </div>
 
-          {/* ⭐ Error reserved space */}
           <p className="mt-6 min-h-[20px] text-center text-sm text-red-600">
             {error}
           </p>
 
-          {/* ================= RESULT ================= */}
           <div className="min-h-[260px]">
             <AnimatePresence>
               {result && (
@@ -207,7 +200,6 @@ export default function VerifyCertificate() {
                     Verified Certificate Details
                   </h3>
 
-                  {/* ⭐ Responsive grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                     <Detail label="Registration No." value={result.RegistrationNo} />
                     <Detail label="Certificate No." value={result.CertificateNo} />
@@ -223,18 +215,16 @@ export default function VerifyCertificate() {
           </div>
         </div>
 
-        {/* ================= FOOTER ACTIONS ================= */}
-
-      <div className="mt-10 text-center text-stone-600">
-        <button
-          onClick={() => navigate("/")}
-          className="rounded-lg mt-4 cursor-pointer bg-stone-800 px-6 py-2.5 text-sm text-white transition hover:bg-stone-900"
+        <div className="mt-10 text-center text-stone-600">
+          <button
+            onClick={() => navigate("/")}
+            className="cursor-pointer rounded-lg mt-4 bg-stone-800 px-6 py-2.5 text-sm text-white hover:bg-stone-900"
           >
-          Go to Home
-         </button>
-      </div>
-    </motion.div>
-    </section >
+            Go to Home
+          </button>
+        </div>
+      </motion.div>
+    </section>
   );
 }
 

@@ -119,9 +119,9 @@ export default function ContactSection() {
 
                   <button
                     onClick={() => setShowForm(true)}
-                    className="cursor-pointer inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-stone-800 text-white font-semibold hover:bg-stone-900 transition"
+                    className="cursor-pointer h-auto w-auto inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-stone-800 text-white font-semibold hover:bg-stone-900 transition"
                   >
-                    Open Application Form
+                    Application Form
                     <ArrowRight className="w-5 h-5" />
                   </button>
                 </div>
@@ -240,7 +240,7 @@ export default function ContactSection() {
               {/* Contact Info */}
               <div className="mt-2 md:mt-12 pt-8 border-t border-stone-200 space-y-3 md:space-y-0 grid grid-cols-1 md:grid-cols-2 text-md text-stone-700">
                 <ContactItem icon={<Mail />} text="newtechedu01@gmail.com" />
-                <ContactItem icon={<Phone />} text="+91 9973146615" />
+                <ContactItem icon={<Phone />} text="+91 9973146615 , +91 8544468241" />
 
               </div>
             </div>
