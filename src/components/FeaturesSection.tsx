@@ -61,7 +61,7 @@ export default function FeaturesSection() {
               Why Choose Us
             </span>
 
-             <p className="text-lg md:text-xl text-stone-600 max-w-2xl mb-4 mx-auto">
+            <p className="text-lg md:text-xl text-stone-600 max-w-2xl mb-4 mx-auto">
               Experience quality education with practical training and
               industry-relevant curriculum.
             </p>

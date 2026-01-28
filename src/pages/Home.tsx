@@ -12,9 +12,7 @@ const Home: React.FC = () => {
   return (
     <>
       {/* Above the fold */}
-      <LazySection>
         <Hero />
-      </LazySection>
       {/* Below the fold – scroll based */}
       <LazySection>
         <StatsSection />

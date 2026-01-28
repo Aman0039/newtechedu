@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, memo } from "react";
+import type { FC, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   LaptopMinimal,
@@ -8,65 +9,77 @@ import {
   Facebook,
   Instagram,
   BadgeCheck,
+  type LucideIcon,
 } from "lucide-react";
 
-const courses = ["ADCA+", "DCA", "Tally", "GST", "Typing & More.."] as const;
+const COURSES = ["ADCA+", "DCA", "Tally", "GST", "Typing & More.."] as const;
 
-const Hero: React.FC = () => {
+const Hero: FC = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
+
   const lastValue = useRef(false);
   const ticking = useRef(false);
+  const viewportHeight = useRef(0);
 
-  /* 🔧 Defer scroll listener until browser is idle */
   useEffect(() => {
-    const setupScroll = () => {
-      const onScroll = () => {
-        if (ticking.current) return;
+    viewportHeight.current = window.innerHeight;
 
-        ticking.current = true;
-        requestAnimationFrame(() => {
-          const shouldShow = window.scrollY > window.innerHeight;
+    const onScroll = () => {
+      if (ticking.current) return;
 
-          if (lastValue.current !== shouldShow) {
-            lastValue.current = shouldShow;
-            setShowScrollTop(shouldShow);
-          }
+      ticking.current = true;
+      requestAnimationFrame(() => {
+        const shouldShow = window.scrollY > viewportHeight.current;
 
-          ticking.current = false;
-        });
-      };
+        if (lastValue.current !== shouldShow) {
+          lastValue.current = shouldShow;
+          setShowScrollTop(shouldShow);
+        }
 
+        ticking.current = false;
+      });
+    };
+
+    const setup = () => {
       window.addEventListener("scroll", onScroll, { passive: true });
-      return () => window.removeEventListener("scroll", onScroll);
     };
 
     if ("requestIdleCallback" in window) {
-      (window as any).requestIdleCallback(setupScroll);
+      (window as Window & {
+        requestIdleCallback: (cb: () => void) => void;
+      }).requestIdleCallback(setup);
     } else {
-      setTimeout(setupScroll, 1200);
+      setTimeout(setup, 1500);
     }
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
     <section className="select-none relative min-h-[100svh] overflow-hidden">
-      {/* Background (LCP optimized) */}
-      <img
-        src="/images/bgimg.webp"
-        alt=""
-        aria-hidden
-        width={1920}
-        height={1080}
-        decoding="async"
-        fetchPriority="high"
-        className="absolute inset-0 w-full h-full object-cover -z-10"
-      />
-      <div className="absolute inset-0 bg-white/75 -z-10" />
+      {/* Background (NOT LCP) */}
+      <div className="absolute inset-0 -z-10">
+        <img
+          src="/images/bgimg.webp"
+          alt=""
+          aria-hidden
+          width={1920}
+          height={1080}
+          sizes="100vw"
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-white/75" />
+      </div>
 
       {/* Container */}
       <div className="relative mx-auto max-w-7xl px-5 sm:px-6 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
-          {/* LEFT */}
-          <div className="max-w-2xl">
+          {/* LEFT — LCP TEXT */}
+          <div className="max-w-2xl hero-critical">
             <div className="flex items-center gap-4 mb-4">
               <div className="p-3 rounded-xl bg-white border shadow-sm">
                 <LaptopMinimal className="w-10 h-10 text-stone-900" />
@@ -86,17 +99,17 @@ const Hero: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap gap-2 mb-6">
-              {courses.map((c) => (
+              {COURSES.map((course) => (
                 <span
-                  key={c}
+                  key={course}
                   className="px-3 py-1 text-xs font-semibold rounded-full bg-stone-800/90 text-white"
                 >
-                  {c}
+                  {course}
                 </span>
               ))}
             </div>
 
-            <div className="max-w-l font-semibold md:w-92 rounded-xl bg-white/70 border border-stone-200 px-4 py-3 space-y-2 text-xs md:text-sm lg:md sm:text-base text-gray-800">
+            <div className="max-w-lg md:w-[23rem] font-semibold rounded-xl bg-white/70 border border-stone-200 px-4 py-3 space-y-2 text-xs md:text-sm sm:text-base text-gray-800">
               <TrustItem icon={BadgeCheck} text="Government Registered" />
               <TrustItem
                 icon={ShieldCheck}
@@ -126,13 +139,14 @@ const Hero: React.FC = () => {
             </div>
           </div>
 
+          {/* RIGHT */}
           <div className="flex justify-start md:justify-end">
             <DirectorCard />
           </div>
         </div>
 
         {/* SOCIAL */}
-        <div className="mt-24 grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
           <div className="max-w-2xl flex flex-col gap-4 justify-center items-center lg:items-start">
             <p className="text-sm font-semibold bg-white/70 px-4 py-2 rounded-xl">
               Follow us on Social Media
@@ -165,7 +179,7 @@ const Hero: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-14 flex justify-center">
+        <div className="mt-10 flex justify-center">
           <a
             href="#contact"
             className="px-10 py-3 rounded-lg bg-cyan-800 text-white font-semibold hover:bg-cyan-900 transition"
@@ -175,6 +189,7 @@ const Hero: React.FC = () => {
         </div>
       </div>
 
+      {/* Bottom hint */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center text-gray-700">
         <span className="text-xs font-semibold mb-1">Explore More</span>
         <ChevronDown className="w-6 h-6 animate-bounce" />
@@ -188,7 +203,7 @@ const Hero: React.FC = () => {
 /* ================= Memoized Components ================= */
 
 const TrustItem = memo(
-  ({ icon: Icon, text }: { icon: any; text: string }) => (
+  ({ icon: Icon, text }: { icon: LucideIcon; text: string }) => (
     <div className="flex items-start gap-2">
       <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 mt-0.5 shrink-0" />
       <span className="leading-snug">{text}</span>
@@ -203,6 +218,7 @@ const DirectorCard = memo(() => (
       alt="Director"
       width={128}
       height={128}
+      loading="lazy"
       decoding="async"
       fetchPriority="low"
       className="w-32 h-32 rounded-full object-cover mx-auto mb-4"
@@ -228,10 +244,11 @@ const ScrollTopButton = memo(() => (
 ));
 
 const SocialLink = memo(
-  ({ href, children }: { href: string; children: React.ReactNode }) => (
+  ({ href, children }: { href: string; children: ReactNode }) => (
     <a
       href={href}
       target="_blank"
+      rel="noopener noreferrer"
       className="p-3 rounded-full bg-white border shadow hover:bg-stone-100 transition"
     >
       {children}
