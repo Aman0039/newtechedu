@@ -14,6 +14,12 @@ import {
 
 const COURSES = ["ADCA+", "DCA", "Tally", "GST", "Typing & More.."] as const;
 
+type SocialLinkProps = {
+  href: string;
+  label: string;
+  children: ReactNode;
+};
+
 const Hero: FC = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -153,12 +159,20 @@ const Hero: FC = () => {
             </p>
 
             <div className="flex gap-4">
-              <SocialLink href="https://www.facebook.com/share/p/1CofNvD86g/">
-                <Facebook className="w-5 h-5" />
+              <SocialLink
+                href="https://www.facebook.com/share/p/1CofNvD86g/"
+                label="NewTech Computer Education Center on Facebook"
+              >
+                <Facebook className="w-5 h-5" aria-hidden="true" />
               </SocialLink>
-              <SocialLink href="https://www.instagram.com/new_tech_computer_education">
-                <Instagram className="w-5 h-5" />
+
+              <SocialLink
+                href="https://www.instagram.com/new_tech_computer_education"
+                label="NewTech Computer Education Center on Instagram"
+              >
+                <Instagram className="w-5 h-5" aria-hidden="true" />
               </SocialLink>
+
             </div>
           </div>
 
@@ -223,7 +237,7 @@ const DirectorCard = memo(() => (
       fetchPriority="low"
       className="w-32 h-32 rounded-full object-cover mx-auto mb-4"
     />
-    <h3 className="font-extrabold text-gray-900">Mr. Satish Pathak</h3>
+    <h2 className="font-extrabold text-gray-900">Mr. Satish Pathak</h2>
     <p className="text-sm text-gray-800 font-bold mb-2">
       Director & Lead Instructor
     </p>
@@ -244,11 +258,12 @@ const ScrollTopButton = memo(() => (
 ));
 
 const SocialLink = memo(
-  ({ href, children }: { href: string; children: ReactNode }) => (
+  ({ href, label, children }: SocialLinkProps) => (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={label}
       className="p-3 rounded-full bg-white border shadow hover:bg-stone-100 transition"
     >
       {children}
