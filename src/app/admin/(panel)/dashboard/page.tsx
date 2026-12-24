@@ -1,22 +1,27 @@
 import Link from "next/link";
-import { ActivityChart } from "@/components/admin/activity-chart";
+import { ArrowRight, ClipboardCheck, Download, FileDown, Gauge, MessageCircle, Phone } from "lucide-react";
+import { DrillButton, DrillDown } from "@/components/admin/drill";
+import { Card, CompactBars, Meter, Quiet, RankedBars, rowClass, Scores, Spark, Tile } from "@/components/admin/dashboard-parts";
+import { Donut } from "@/components/admin/donut";
 import { AdminHeader } from "@/components/admin/parts";
-import { CountUp } from "@/components/motion/count-up";
+import { TrendChart } from "@/components/admin/trend-chart";
+import { WeekMap } from "@/components/admin/week-map";
+import { Button } from "@/components/ui/button";
 import { buildReport } from "@/features/analytics";
 import { resourcesDoc } from "@/features/content";
+import { courseNames } from "@/features/courses";
+import { stageOf, stages, tally } from "@/features/drill";
 import { readEvents } from "@/features/events";
-import { getRecentLeads } from "@/features/leads";
-import { getTopic } from "@/features/topics";
+import { getLeadsSince, getRecentLeads } from "@/features/leads";
+import { topics } from "@/features/topics";
 import { requireAdmin } from "@/lib/auth";
-import { formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
 const RANGES = [7, 30, 90];
 
-function change(now: number, before: number, days: number) {
-  if (now === before) return `Same as the ${days} days before`;
-  return `${Math.abs(now - before)} ${now > before ? "more" : "fewer"} than the ${days} days before`;
-}
+const against = (now: number, before: number, days: number) => (now === before ? `Same as the ${days} days before` : `${Math.abs(now - before)} ${now > before ? "more" : "fewer"} than the ${days} days before`);
+const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((part) => [...part][0]).join("").toUpperCase();
 
 export default async function DashboardPage({ searchParams }: PageProps<"/admin/dashboard">) {
   await requireAdmin();
@@ -24,27 +29,60 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
   const days = RANGES.includes(asked) ? asked : 30;
   // eslint-disable-next-line react-hooks/purity -- rendered per request on the server, so "now" is the request time
   const now = Date.now();
-  const [events, leads, resources] = await Promise.all([readEvents(now - (days * 2 + 1) * 86_400_000, now + 1000), getRecentLeads(5), resourcesDoc.fresh()]);
-  const report = buildReport(events, days, now);
-  const { current, previous } = report;
-  const tiles = [
-    { label: "PDF requests", value: current.pdf, note: change(current.pdf, previous.pdf, days) },
-    { label: "Admission enquiries", value: current.enquiry, note: change(current.enquiry, previous.enquiry, days) },
-    { label: "Tests completed", value: current.test, note: change(current.test, previous.test, days) },
-    { label: "Average test score", value: current.averageScore, suffix: "%", note: current.averageScore === null ? "No tests in this period" : previous.averageScore === null ? `No tests in the ${days} days before` : `Was ${previous.averageScore}% in the ${days} days before` },
-  ];
-  const topPdf = report.topPdfs[0]?.count ?? 1;
+  const report = buildReport(await readEvents(now - (days * 2 + 1) * 86_400_000, now + 1000), days, now);
+  const [leads, newest, resources] = await Promise.all([getLeadsSince(report.from), getRecentLeads(5), resourcesDoc.fresh()]);
+  const { current, previous, daily } = report;
+  const score = current.averageScore, before = previous.averageScore;
+  const waiting = leads.filter((lead) => lead.status === "new").length;
+  const wanted = tally(leads, (lead) => lead.course);
+  // Courses and topics nobody chose are shown as well: a zero is worth knowing.
+  const courses = [...wanted, ...courseNames.filter((name) => !wanted.some((row) => row.name === name)).map((name) => ({ name, count: 0 }))].map((row) => ({ ...row, filter: { title: `Contacts for ${row.name}`, course: row.name } }));
+  const untested = topics.filter((topic) => !report.topics.some((item) => item.slug === topic.slug));
+  const scored = [...report.topics.map((item) => ({ ...item, title: topics.find((topic) => topic.slug === item.slug)?.title ?? item.slug })), ...untested.map(({ slug, title }) => ({ slug, title, tests: 0, average: 0 }))];
+  const counts = [
+    { key: "pdf", label: "PDF requests", icon: FileDown }, { key: "enquiry", label: "Admission enquiries", icon: MessageCircle }, { key: "test", label: "Tests completed", icon: ClipboardCheck },
+  ] as const;
+  const period = `${formatDate(new Date(report.from).toISOString())} to ${formatDate(new Date(now).toISOString())}`;
+  const people = leads.map(({ id, kind, name, phone, course, resourceTitle, createdAt, status }) => ({ id, kind, name, phone, course, resourceTitle, createdAt, status }));
+  const titles = Object.fromEntries(resources.map((item) => [item.id, item.title]));
   return (
-    <>
-      <AdminHeader title="Dashboard"><nav aria-label="Period" className="flex gap-1 rounded-lg bg-secondary p-1">{RANGES.map((range) => <Link key={range} href={`/admin/dashboard?days=${range}`} aria-current={range === days ? "true" : undefined} className="flex min-h-10 items-center rounded-md px-4 font-semibold text-muted-foreground aria-[current=true]:bg-card aria-[current=true]:text-foreground aria-[current=true]:shadow-xs">{range} days</Link>)}</nav></AdminHeader>
-      <dl className="mb-5 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 xl:grid-cols-4">{tiles.map((tile) => <div key={tile.label} className="bg-card p-5"><dt className="font-semibold text-muted-foreground">{tile.label}</dt><dd><span className="mt-1 block font-display text-4xl font-bold">{tile.value === null ? "None yet" : <CountUp value={tile.value} suffix={tile.suffix} />}</span><span className="mt-1 block text-sm text-muted-foreground">{tile.note}</span></dd></div>)}</dl>
-      <ActivityChart daily={report.daily} />
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section className="rounded-xl border bg-card p-5 sm:p-6"><h2 className="text-xl">Most requested PDFs</h2>{report.topPdfs.length ? <ol className="mt-4 grid gap-4">{report.topPdfs.map((pdf) => <li key={pdf.id}><span className="flex justify-between gap-4"><span>{resources.find((item) => item.id === pdf.id)?.title ?? "Deleted PDF"}</span><strong className="tabular-nums">{pdf.count}</strong></span><span aria-hidden="true" className="mt-1.5 block h-2 rounded-r-[4px] bg-chart" style={{ width: `${(pdf.count / topPdf) * 100}%` }} /></li>)}</ol> : <p className="mt-3 text-muted-foreground">Requests will appear here after the first download.</p>}</section>
-        <section className="rounded-xl border bg-card p-5 sm:p-6"><h2 className="text-xl">Topics students find hardest</h2>{report.topics.length ? <table className="mt-3 w-full text-left"><thead className="text-sm text-muted-foreground"><tr><th className="py-2 font-semibold">Topic</th><th className="py-2 text-right font-semibold">Tests</th><th className="py-2 text-right font-semibold">Average score</th></tr></thead><tbody className="tabular-nums">{report.topics.map((topic) => <tr key={topic.slug} className="border-t"><td className="py-2.5">{getTopic(topic.slug)?.title ?? topic.slug}</td><td className="text-right">{topic.tests}</td><td className="text-right font-semibold">{topic.average}%</td></tr>)}</tbody></table> : <p className="mt-3 text-muted-foreground">Scores will appear here after the first practice test.</p>}</section>
+    <DrillDown events={report.events} people={people} pdfs={titles} period={period}>
+      <AdminHeader title="Dashboard"><nav aria-label="Period" className="flex gap-1 rounded-xl bg-secondary p-1">{RANGES.map((range) => <Link key={range} href={`/admin/dashboard?days=${range}`} scroll={false} aria-current={range === days ? "true" : undefined} className="flex min-h-10 items-center rounded-lg px-4 font-semibold text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:bg-card aria-[current=true]:text-foreground aria-[current=true]:shadow-xs">{range} days</Link>)}</nav></AdminHeader>
+      <p className="-mt-3 mb-6 text-muted-foreground lg:-mt-5">{period}. Choose any part of a chart to see what is behind it.</p>
+
+      <dl className="grid gap-3 min-[340px]:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+        {counts.map(({ key, label, icon }) => <Tile key={key} filter={{ title: label, type: key }} icon={icon} label={label} value={current[key]} colour={`var(--series-${key})`} change={current[key] - previous[key]} note={against(current[key], previous[key], days)}><Spark id={`spark-${key}`} colour={`var(--series-${key})`} values={daily.map((entry) => entry[key])} /></Tile>)}
+        <Tile filter={{ title: "Test scores", type: "test" }} icon={Gauge} label="Average test score" value={score} suffix="%" colour="var(--series-test)" change={score === null || before === null ? null : score - before} note={score === null ? "No tests in this period" : before === null ? `No tests in the ${days} days before` : `Was ${before}% in the ${days} days before`}><Meter value={score ?? 0} colour="var(--series-test)" /></Tile>
+      </dl>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
+        <Card title="Activity day by day" className="lg:col-span-2"><TrendChart daily={daily} before={report.dailyBefore} /></Card>
+        <Card title="Follow-up" note="Contacts from this period" className="lg:max-xl:col-span-2">
+          <Donut unit={["contact", "contacts"]} parts={stages.map(({ status, name, colour }) => ({ name, colour, filter: { title: name, status }, value: leads.filter((lead) => lead.status === status).length }))} />
+          {waiting > 0 && <div className="mt-auto pt-5"><Button asChild className="h-auto min-h-11 w-full whitespace-normal py-2"><Link href="/admin/leads?status=new"><Phone />{waiting === 1 ? "Call 1 waiting contact" : `Call ${waiting} waiting contacts`}</Link></Button></div>}
+        </Card>
       </div>
-      <section className="mt-5 rounded-xl border bg-card p-5 sm:p-6"><div className="flex items-center justify-between gap-4"><h2 className="text-xl">Newest contacts</h2><Link href="/admin/leads" className="py-2 font-semibold text-primary underline-offset-4 hover:underline">See all contacts</Link></div>{leads.length ? <ul className="mt-2 divide-y">{leads.map((lead) => <li key={lead.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3"><span><strong>{lead.name}</strong> <span className="text-muted-foreground">{lead.kind === "pdf" ? `asked for ${lead.resourceTitle}` : `enquired about ${lead.course}`}</span></span><time dateTime={lead.createdAt} className="text-muted-foreground">{formatDateTime(lead.createdAt)}</time></li>)}</ul> : <p className="mt-3 text-muted-foreground">New enquiries and PDF requests will appear here.</p>}</section>
-      <p className="mt-6 text-muted-foreground">Page visits are shown in your Vercel project under Analytics. <a href="/api/admin/backup" className="font-semibold text-primary underline underline-offset-4">Download a backup</a> of all content and contacts.</p>
-    </>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <Card title="Courses people ask about" note="From enquiries and PDF requests"><CompactBars rows={courses} /></Card>
+        <Card title="Busiest times"><WeekMap week={report.week} /></Card>
+        <Card title="Test scores" note="How many tests ended in each score range">{score === null ? <Quiet>Scores will appear here after the first practice test.</Quiet> : <Scores average={score} bands={report.scores} />}</Card>
+        <Card title="Average score by topic" note="The hardest topic comes first"><ul className="mt-4 grid gap-1">{scored.map((topic, index) => <li key={topic.slug}><DrillButton filter={{ title: topic.title, type: "test", subject: topic.slug }} className={rowClass}><span className="mb-1.5 flex items-baseline justify-between gap-4"><span>{topic.title} <span className="text-sm text-muted-foreground">{topic.tests === 0 ? "" : `${topic.tests} ${topic.tests === 1 ? "test" : "tests"}`}</span></span>{topic.tests ? <strong className="tabular-nums">{topic.average}%</strong> : <span className="text-sm text-muted-foreground">No tests</span>}</span><Meter value={topic.average} colour="var(--series-test)" index={index} /></DrillButton></li>)}</ul></Card>
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
+        <Card title="Newest contacts" className="lg:max-xl:col-span-2 xl:col-span-2" action={<Link href="/admin/leads" className="flex items-center gap-1.5 py-1 font-semibold text-primary underline-offset-4 hover:underline">See all contacts<ArrowRight className="size-4" aria-hidden="true" /></Link>}>
+          {newest.length ? <ul className="mt-3 divide-y">{newest.map((lead) => (
+            <li key={lead.id} className="flex items-center gap-4 py-3">
+              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent font-bold text-accent-foreground max-sm:hidden">{initials(lead.name)}</span>
+              <span className="min-w-0 flex-1"><strong className="block [overflow-wrap:anywhere]">{lead.name}</strong><span className="block leading-snug text-muted-foreground">{lead.kind === "pdf" ? `Asked for ${lead.resourceTitle}` : `Enquired about ${lead.course}`}</span><time dateTime={lead.createdAt} className="text-sm text-muted-foreground sm:hidden">{formatDateTime(lead.createdAt)}</time></span>
+              <span className="text-right text-sm max-sm:hidden"><span className="flex items-center justify-end gap-2 font-semibold"><span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: `var(--stage-${lead.status})` }} />{stageOf(lead.status).name}</span><span className="text-muted-foreground">{formatDateTime(lead.createdAt)}</span></span>
+              <Button asChild variant="outline" size="icon" className="size-11 shrink-0 rounded-full"><a href={`tel:${lead.phone}`} aria-label={`Call ${lead.name}`}><Phone /></a></Button>
+            </li>))}</ul> : <Quiet>New enquiries and PDF requests will appear here.</Quiet>}
+        </Card>
+        <div className="grid content-start gap-5 lg:max-xl:col-span-2 xl:grid-rows-[1fr_auto]"><Card title="Most requested PDFs">{report.topPdfs.length ? <RankedBars rows={report.topPdfs.map((pdf) => ({ name: titles[pdf.id] ?? "Deleted PDF", count: pdf.count, filter: { title: titles[pdf.id] ?? "Deleted PDF", type: "pdf" as const, subject: pdf.id } }))} /> : <Quiet>Requests will appear here after the first download.</Quiet>}</Card>
+          <Card title="Keep a copy" note="A backup holds all content and contacts."><Button asChild variant="outline" className="mt-4 w-full"><a href="/api/admin/backup"><Download />Download a backup</a></Button><p className="mt-4 text-sm text-muted-foreground">Page visits are counted by Vercel. You find them in your Vercel project under Analytics.</p></Card></div>
+      </div>
+    </DrillDown>
   );
 }

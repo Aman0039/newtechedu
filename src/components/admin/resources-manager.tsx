@@ -10,7 +10,7 @@ import { deleteResource, saveResource } from "@/features/admin-actions";
 import { MAX_PDF_BYTES } from "@/lib/constants";
 import type { ActionResult, Resource } from "@/lib/schemas";
 import { formatBytes } from "@/lib/utils";
-import { AdminHeader, DeleteDialog, Editor, Empty, SaveButtons, Saved, Status, useAdminAction } from "./parts";
+import { AdminHeader, DeleteDialog, Editor, EditorSteps, Empty, Saved, Status, useAdminAction } from "./parts";
 
 interface Draft { id?: string; title: string; description: string; contents?: string[]; status: Resource["status"]; updatedAt?: string }
 
@@ -57,10 +57,14 @@ export function ResourcesManager({ resources, direct }: { resources: Resource[];
         <li key={item.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4 sm:p-5"><div className="min-w-0 flex-1 basis-64"><h2 className="text-lg">{item.title}</h2><p className="line-clamp-1 text-muted-foreground">{item.description}</p><p className="mt-1 flex gap-5 text-sm"><Status published={item.status === "published"} /><span className="text-muted-foreground">{item.pages > 0 && `${item.pages} pages, `}{formatBytes(item.bytes)}</span></p></div><div className="flex flex-wrap gap-1"><Button asChild variant="ghost"><a href={`/api/admin/pdf/${item.id}`} target="_blank" aria-label={`Open ${item.title}`}><Eye />Open</a></Button><Button variant="ghost" onClick={() => open(item)} aria-label={`Edit ${item.title}`}><Pencil />Edit</Button><Button variant="ghost" size="icon" onClick={() => setDeleting(item)} aria-label={`Delete ${item.title}`}><Trash2 /></Button></div></li>
       ))}</ul>}
       <Editor open={!!draft} title={draft?.id ? "Edit PDF" : "Upload a PDF"} description="Visitors give their contact details once before downloading." dirty={dirty} onClose={() => setDraft(null)}>
-        {draft && <div className="grid gap-5"><TextField id="resource-title" label="Title" maxLength={100} value={draft.title} onChange={(event) => set({ title: event.target.value })} error={action.errors.title} /><Field id="resource-description" label="Short description" error={action.errors.description}>{(aria) => <Textarea {...aria} rows={3} maxLength={300} value={draft.description} onChange={(event) => set({ description: event.target.value })} />}</Field>
-          <Field id="resource-contents" label="Topics inside (optional)" hint="One topic on each line. A PDF with topics is shown large." error={action.errors.contents}>{(aria) => <Textarea {...aria} rows={4} value={(draft.contents ?? []).join("\n")} onChange={(event) => set({ contents: event.target.value.split("\n") })} />}</Field>
-          <Field id="resource-file" label={draft.id ? "Replace the file (optional)" : "PDF file"} hint="PDF only, up to 25 MB.">{(aria) => <Input {...aria} type="file" accept="application/pdf,.pdf" className="py-2.5" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setDirty(true); }} />}</Field>
-          {progress !== null && <p role="status" className="font-semibold">Uploading{direct && `, ${progress}%`}</p>}<Saved message="" error={action.error} /><SaveButtons pending={action.pending} status={draft.status} onSave={save} /></div>}
+        {draft && <EditorSteps action={action} status={draft.status} saved={!!draft.id} onSave={save} steps={[
+          { name: "Details", fields: ["title", "description"], body: <><TextField id="resource-title" label="Title" maxLength={100} value={draft.title} onChange={(event) => set({ title: event.target.value })} error={action.errors.title} /><Field id="resource-description" label="Short description" error={action.errors.description}>{(aria) => <Textarea {...aria} rows={3} maxLength={300} value={draft.description} onChange={(event) => set({ description: event.target.value })} />}</Field></> },
+          { name: "File", fields: ["contents", "file"], body: <>
+            <Field id="resource-file" label={draft.id ? "Replace the file (optional)" : "PDF file"} hint="PDF only, up to 25 MB.">{(aria) => <Input {...aria} type="file" accept="application/pdf,.pdf" className="py-2.5" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setDirty(true); }} />}</Field>
+            <Field id="resource-contents" label="Topics inside (optional)" hint="One topic on each line. A PDF with topics is shown large." error={action.errors.contents}>{(aria) => <Textarea {...aria} rows={4} value={(draft.contents ?? []).join("\n")} onChange={(event) => set({ contents: event.target.value.split("\n") })} />}</Field>
+            {progress !== null && <p role="status" className="font-semibold">Uploading{direct && `, ${progress}%`}</p>}
+          </> },
+        ]} />}
       </Editor>
       <DeleteDialog name={deleting?.title ?? null} pending={action.pending} onCancel={() => setDeleting(null)} onDelete={() => action.run(() => deleteResource(deleting!.id), "PDF deleted", () => setDeleting(null))} />
     </>

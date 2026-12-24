@@ -1,6 +1,6 @@
 // New Tech's own drawings for the study guide. All vector, so they stay sharp in print and at any zoom.
 export const C = { ink: "#1c1917", ink2: "#292524", line: "#44403c", mute: "#78716c", paper: "#fafaf9", stone: "#e7e5e4", cyan: "#22d3ee", pale: "#cffafe", teal: "#155e75", gold: "#fbbf24", white: "#fff" };
-const svg = (w, h, body, cls = "") => `<svg class="${cls}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" fill="none">${body}</svg>`;
+const svg = (w, h, body, cls = "", top = 0) => `<svg class="${cls}" viewBox="0 ${top} ${w} ${h}" xmlns="http://www.w3.org/2000/svg" fill="none">${body}</svg>`;
 const r = (x, y, w, h, fill, rx = 0, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${more}/>`;
 const c = (x, y, rad, fill, more = "") => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${fill}" ${more}/>`;
 const p = (d, stroke, w = 2, more = "") => `<path d="${d}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
@@ -46,7 +46,8 @@ const screens = {
 export const courseArt = (name) => { const [bg, body] = screens[name]; return svg(W, H, r(0, 0, W, H, bg) + body, "art"); };
 
 /* ---------- Things that appear in several pictures ---------- */
-const phone = (x, y, s = 1) => g(x, y, r(-19, -36, 38, 72, "#0c0a09", 7) + r(-16, -30, 32, 58, C.white, 3) + r(-12, -25, 24, 7, C.stone, 3) + bars(-12, -12, [24, 18, 22], "#a8a29e", 7, 3) + r(-12, 11, 24, 11, C.cyan, 3), `scale(${s})`);
+const page = bars(-12, -12, [24, 18, 22], "#a8a29e", 7, 3) + r(-12, 11, 24, 11, C.cyan, 3);
+const phone = (x, y, s = 1, screen = page) => g(x, y, r(-19, -36, 38, 72, "#0c0a09", 7) + r(-16, -30, 32, 58, C.white, 3) + r(-12, -25, 24, 7, C.stone, 3) + screen, `scale(${s})`);
 const laptop = (x, y, s = 1, screen = C.pale) => g(x, y, r(-32, -26, 64, 42, "#0c0a09", 4) + r(-28, -22, 56, 34, screen, 2) + bars(-20, -14, [28, 38, 22], C.teal, 8, 3) + `<path d="M-41 16h82l-5 8h-72z" fill="#a8a29e"/>`, `scale(${s})`);
 const router = (x, y, s = 1) => g(x, y, p("M-20-2v-32M20-2v-32", "#d6d3d1", 4) + r(-34, -4, 68, 22, C.white, 6) + [-20, -10, 0].map((i) => c(i, 7, 2.6, C.cyan)).join("") + c(20, 7, 2.6, C.gold) + p("M-8-24a11 11 0 0 1 16 0M-14-31a20 20 0 0 1 28 0", C.cyan, 2.6), `scale(${s})`);
 const tower = (x, y, s = 1) => g(x, y, p("M0-44L-18 34M0-44L18 34M-7-14H7M-11 4H11M-15 20H15M-7-14L11 4M7-14L-11 4M-11 4L15 20M11 4L-15 20", "#d6d3d1", 2.4) + c(0, -46, 4.5, C.gold) + p("M-11-56a16 16 0 0 0 0 20M11-56a16 16 0 0 1 0 20M-19-63a27 27 0 0 0 0 34M19-63a27 27 0 0 1 0 34", C.cyan, 2.4), `scale(${s})`);
@@ -58,10 +59,23 @@ const packet = (x, y) => r(x - 7, y - 7, 14, 14, C.gold, 3);
 export const coverArt = () => svg(595, 470, `${p("M92 400V96L503 400V96", "#0e4a5c", 54)}${p("M92 400V96L503 400V96", C.cyan, 26)}${p("M92 400V96L503 400V96", "#cffafe", 2, 'stroke-dasharray="1 13"')}${packet(92, 250)}${packet(230, 198)}${packet(371, 302)}${packet(503, 236)}${[[92, 400, 1], [92, 96, 2], [503, 400, 3], [503, 96, 4]].map(([x, y, n]) => c(x, y, 31, C.white) + t(x, y + 9, n, 27, C.ink, `${MID} ${Q}`)).join("")}`, "cover-art");
 
 /* ---------- Chapter openers ---------- */
-export const internetArt = () => svg(595, 520, `<path d="M0 330C120 300 190 350 300 336s200-26 295-6v190H0z" fill="${C.teal}"/><path d="M0 402c120-22 200 20 320 6s190-22 275-4v116H0z" fill="#0e4a5c"/>
+const sea = `<path d="M0 330C120 300 190 350 300 336s200-26 295-6v190H0z" fill="${C.teal}"/><path d="M0 402c120-22 200 20 320 6s190-22 275-4v116H0z" fill="#0e4a5c"/>`;
+export const internetArt = () => svg(595, 520, `${sea}
   ${p("M84 214C130 120 176 118 206 158S268 236 316 176", C.cyan, 5)}${p("M316 176C352 250 300 330 210 372S120 470 268 462 420 372 470 268", C.cyan, 5)}${p("M470 212C456 96 210 24 84 150", C.gold, 3, 'stroke-dasharray="2 10"')}
   ${phone(84, 214, 1.35)}${router(206, 166, 1.15)}${tower(316, 176, 1.3)}${globe(212, 398, 1.25)}${server(470, 246, 1.45)}${packet(148, 130)}${packet(338, 284)}${packet(330, 446)}${packet(420, 372)}
   ${[[84, 282, "Your device"], [206, 208, "Router"], [306, 404, "The world"], ].map(([x, y, s]) => t(x, y, s, 15, C.white, `${MID} ${B}`)).join("")}${t(362, 196, "Provider", 15, C.white, B)}${t(521, 252, "Server", 15, C.white, B)}${t(250, 52, "The page comes back in packets", 14, C.gold, `${MID} ${B}`)}`, "opener-art");
+/** The same scene for the home page, where scrolling moves the packet (see site/internet-journey.tsx). As drawn here it is the finished picture: everything lit and the page on the phone. */
+export const journeyArt = () => {
+  const legs = ["M84 214C130 120 176 118 206 158", "M206 158C236 198 268 236 316 176", "M316 176C352 250 300 330 210 372S120 470 268 462 420 372 470 268"], back = "M470 212C456 96 210 24 84 150";
+  const drawn = (d, stroke, w) => p(d, stroke, w, 'data-leg="" pathLength="1" stroke-dasharray="1 2"'), dots = 'stroke-dasharray="2 10"';
+  const halo = (x, y, rad, more = 'data-halo=""') => c(x, y, rad, C.cyan, `opacity=".16" ${more}`);
+  const piece = (x, y, name) => `<g ${name}="" transform="translate(${x} ${y})">${r(-10, -10, 20, 20, C.gold, 5, `stroke="${C.ink}" stroke-width="2.5"`)}</g>`;
+  return svg(595, 470, `${sea}${halo(84, 214, 62, "")}${halo(206, 158, 51)}${halo(316, 160, 59)}${halo(470, 246, 80)}
+  ${legs.map((d) => p(d, "#4d8697", 3)).join("")}${legs.map((d) => drawn(d, C.cyan, 5)).join("")}${p(back, "#8a6f2c", 3, dots)}<mask id="journey-back" maskUnits="userSpaceOnUse" x="0" y="0" width="595" height="520">${drawn(back, C.white, 12)}</mask>${p(back, C.gold, 3.5, `${dots} mask="url(#journey-back)"`)}
+  ${phone(84, 214, 1.35, `<g data-page="">${page}</g>`)}${router(206, 166, 1.15)}${tower(316, 176, 1.3)}${globe(212, 398, 1.25)}${server(470, 246, 1.45)}
+  ${[[84, 286, "Your phone"], [206, 210, "Router"], [316, 404, "The world"]].map(([x, y, s]) => t(x, y, s, 16, C.white, `${MID} ${B}`)).join("")}${t(346, 168, "Provider", 16, C.white, B)}${t(521, 252, "Server", 16, C.white, B)}${t(262, 54, "The page comes back in packets", 16, C.gold, `${MID} ${B}`)}
+  ${piece(295, 86, "data-piece")}${piece(220, 86, "data-piece")}${piece(148, 106, "data-packet")}`, "", 26);
+};
 export const networkArt = () => svg(595, 520, `<ellipse cx="297" cy="300" rx="285" ry="208" fill="#0e4a5c"/><ellipse cx="297" cy="330" rx="222" ry="160" fill="#11708a"/><ellipse cx="297" cy="360" rx="160" ry="116" fill="#0891b2"/><ellipse cx="297" cy="394" rx="98" ry="70" fill="${C.pale}"/>
   ${phone(272, 392, 0.95)}${p("M296 376q9 14 0 28M305 369q14 21 0 42", C.teal, 2.6)}${c(332, 382, 8, C.ink) + r(329, 386, 5, 20, C.ink, 2.5)}${laptop(214, 312, 0.8)}${router(297, 306, 0.8)}${laptop(380, 312, 0.8)}${p("M240 311h28M327 311h26", C.gold, 3)}
   ${[[120, 330], [146, 252], [450, 252], [476, 330]].map(([x, y]) => g(x, y, r(-15, -28, 30, 44, C.white, 2) + [0, 1, 2].map((i) => r(-9, -22 + i * 12, 6, 6, C.teal, 1) + r(3, -22 + i * 12, 6, 6, i === 1 ? C.gold : C.teal, 1)).join(""))).join("")}${globe(136, 152, 0.75)}${tower(297, 142, 0.8)}${server(456, 152, 0.65)}${p("M166 146h110M318 146h112", C.gold, 3, 'stroke-dasharray="2 8"')}

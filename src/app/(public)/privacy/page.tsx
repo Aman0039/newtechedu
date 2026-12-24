@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <h2>Who handles it</h2><p>Our website and its stored files are hosted by Vercel. EmailJS delivers admission enquiries to our inbox. Certificate records are kept in Google Sheets.</p>
       <h2>How long we keep it</h2><p>We review contact details after 12 months and delete those we no longer need. You can ask us to delete yours at any time.</p>
       <h2>Certificates</h2><p>Anyone with a certificate number can check that it is genuine. We show the student’s name, course and issue date, and only part of the father’s name. We never show the address.</p>
-      <h2>Cookies</h2><p>We use one cookie to remember for 30 days that you already filled in the PDF form, and one to keep our staff signed in. We do not use advertising cookies.</p>
+      <h2>Cookies</h2><p>We use one cookie to remember for 7 days that you already filled in the PDF form, and one to keep our staff signed in. We do not use advertising cookies.</p>
       <h2>Children</h2><p>If you are under 18, please ask a parent or guardian to contact us with their own details.</p>
       <h2>See, correct or delete your details</h2><p>Write to <a href={`mailto:${site.email}`}>{site.email}</a> or call {site.phones[0]}.</p>
     </Legal>

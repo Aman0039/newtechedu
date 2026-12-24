@@ -62,6 +62,13 @@ export const profileInput = z.object({
 });
 export type Profile = z.infer<typeof profileInput>;
 
+export const passwordInput = z.object({
+  current: z.string().min(1, "Enter your current password").max(200),
+  next: z.string().min(12, "Use at least 12 characters").max(200, "Use 200 characters or fewer"),
+  again: z.string(),
+}).refine((value) => value.next === value.again, { path: ["again"], message: "The two new passwords are not the same" })
+  .refine((value) => value.next !== value.current, { path: ["next"], message: "Choose a password you are not using now" });
+
 export type ActionResult<T = undefined> =
   | { ok: true; data: T }
   | { ok: false; error: string; fieldErrors?: Record<string, string> };

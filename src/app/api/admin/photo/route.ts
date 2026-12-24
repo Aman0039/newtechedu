@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { isAdmin } from "@/lib/auth";
-import { MAX_PHOTO_BYTES } from "@/lib/constants";
+import { MAX_PHOTO_BYTES, PHOTO } from "@/lib/constants";
 import { isSameOrigin } from "@/lib/request";
 import { getStore } from "@/lib/storage";
 
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     const image = sharp(input, { limitInputPixels: 40_000_000 });
     if (!["jpeg", "png", "webp"].includes((await image.metadata()).format ?? "")) throw new Error("format");
     // Re-encoding also drops hidden details such as the location the photo was taken.
-    photo = await image.rotate().resize(512, 512, { fit: "cover" }).webp({ quality: 86 }).toBuffer();
+    photo = await image.rotate().resize(PHOTO.width, PHOTO.height, { fit: "cover" }).webp({ quality: 86 }).toBuffer();
   } catch {
     return Response.json({ error: "This file is not a photo we can read. Use JPG, PNG or WebP." }, { status: 400 });
   }

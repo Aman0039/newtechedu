@@ -1,0 +1,6 @@
+/* The pages open out like a hand of cards when the visitor reaches them (see Seen). Without scripts they are simply open. */
+.page { transform: var(--open); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-seen="now"] .page { transition: transform 1.3s calc(0.15s + var(--turn) * 0.12s) cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-seen="wait"] .page { transform: rotate(-4deg); }
+}

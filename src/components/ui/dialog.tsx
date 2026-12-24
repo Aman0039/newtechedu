@@ -47,6 +47,39 @@ function DialogOverlay({
   )
 }
 
+/**
+ * A phone's keyboard covers the page without making it smaller, so a centred dialog ends up half behind it.
+ * While space is short, this keeps the dialog inside the part that can be seen, lets it scroll, and brings the field being filled in to the middle.
+ */
+function keepInSight(dialog: HTMLElement | null) {
+  const view = window.visualViewport
+  if (!dialog || !view) return
+  const place = () => {
+    if (view.scale > 1.05) return // Zoomed in by hand.
+    const tight = view.height < 480 || document.documentElement.clientHeight - view.height > 150
+    dialog.toggleAttribute("data-tight", tight)
+    dialog.style.top = tight ? `${view.offsetTop + view.height / 2}px` : ""
+    dialog.style.maxHeight = tight ? `${view.height - 16}px` : ""
+    dialog.style.overflowY = tight ? "auto" : ""
+  }
+  const show = () => {
+    const field = document.activeElement
+    if (!dialog.hasAttribute("data-tight") || !dialog.contains(field) || !field?.matches("input:not([type=radio], [type=checkbox], [type=file]), textarea")) return // Moving anything else would make a tap miss.
+    const box = field.getBoundingClientRect(), frame = dialog.getBoundingClientRect()
+    dialog.scrollTop += box.top + box.height / 2 - (frame.top + frame.height / 2)
+  }
+  const resize = () => { place(); show() }
+  resize()
+  view.addEventListener("resize", resize)
+  view.addEventListener("scroll", place)
+  dialog.addEventListener("focusin", show)
+  return () => {
+    view.removeEventListener("resize", resize)
+    view.removeEventListener("scroll", place)
+    dialog.removeEventListener("focusin", show)
+  }
+}
+
 function DialogContent({
   className,
   children,
@@ -59,9 +92,10 @@ function DialogContent({
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={keepInSight}
         data-slot="dialog-content"
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
+          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg transition-none duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
           className
         )}
         {...props}

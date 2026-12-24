@@ -112,7 +112,7 @@ The subject is computer learning for beginners, so the visual idea is **a connec
 
 **Practice test.** Choose a topic, then 10 or 20 questions. One question per screen with large answer buttons. Each answer gets immediate feedback and a short explanation. The end screen shows the score, a review of wrong answers, "Try again" and a related PDF. Keys 1-4 and Enter work. Progress survives a refresh.
 
-**Resources.** PDF cards show the cover, page count and size. "Get PDF" opens a short form, and the download begins straight after. The visitor is not asked again on that device for 30 days.
+**Resources.** PDF cards show the cover, page count and size. "Get PDF" opens a short form, and the download begins straight after. The visitor is not asked again on that device for 7 days.
 
 **Verify certificate.** One large number field. Clear, separate messages for verified, not found, and service unavailable.
 
@@ -136,7 +136,7 @@ The subject is computer learning for beginners, so the visual idea is **a connec
 
 **Admin area.** Sidebar on desktop, bottom bar on phones.
 
-- **Dashboard:** totals for PDF requests, enquiries, tests completed and average score, each against the previous period; a trend chart; top PDFs; hardest topics; newest contacts. Ranges of 7, 30 and 90 days.
+- **Dashboard:** totals for PDF requests, enquiries, tests completed and average score, each against the previous period; a trend chart against the period before; a follow-up donut (waiting, contacted, closed); courses asked about; a map of the busiest times; test scores by range and by topic; top PDFs; newest contacts. Ranges of 7, 30 and 90 days. Choosing any part of a chart opens a dialog with the people and tests behind it. All of it comes from recorded activity and contacts, in India time.
 - **Lists:** search, filters, paging, helpful empty states.
 - **Editors:** live preview, draft and publish, unsaved-changes warning, confirmation before deleting.
 - **Profile:** upload, crop and preview the photo on the real card before saving.

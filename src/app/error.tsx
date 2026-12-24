@@ -1,7 +1,20 @@
 "use client";
 
+import Link from "next/link";
+import { brokenLine, LinePoints, LostPage } from "@/components/site/lost-page";
+import { onDark } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
 
-export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <main className="shell flex min-h-[70vh] flex-col justify-center py-16"><h1 className="text-4xl sm:text-5xl">This page could not load</h1><p className="mt-4 max-w-lg text-lg text-muted-foreground">Something went wrong on our side. Please try again.</p><Button size="lg" className="mt-8 self-start" onClick={reset}>Try again</Button></main>;
+export default function ErrorPage({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  return (
+    <LostPage title="This page could not load" actions={<><Button size="lg" className={onDark.primary} onClick={() => retry()}>Try again</Button><Button asChild size="lg" variant="outline" className={onDark.outline}><Link href="/">Go to home</Link></Button></>} art={
+      <svg viewBox="0 0 390 500" fill="none" aria-hidden="true" className="mx-auto block w-full max-w-64 lg:max-w-sm">
+        <path d={brokenLine} pathLength={1} className="draw-line" stroke="#0e4a5c" strokeWidth="50" strokeLinejoin="round" /><path d={brokenLine} pathLength={1} className="draw-line" stroke="#22d3ee" strokeWidth="24" strokeLinejoin="round" />
+        {/* The packet waits at the break until someone tries again. */}
+        <LinePoints><rect x="291" y="291" width="18" height="18" rx="4" fill="#fbbf24" className="soft-in" /></LinePoints>
+      </svg>
+    }>
+      <p>Something went wrong on our side. Please try again.</p>
+    </LostPage>
+  );
 }

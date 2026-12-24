@@ -4,7 +4,9 @@ import resources from "@content/seed/resources.json";
 import notices from "@content/seed/notices.json";
 import { buildReport, eventKey, monthsBetween, parseEventKey, type ActivityEvent } from "@/features/analytics";
 import { cleanNumber, formatIssueDate, maskName, pickCertificate } from "@/features/certificates";
+import { drill, type Person } from "@/features/drill";
 import { topicSlugs } from "@/features/topics";
+import { condense, niceMax, smoothLine } from "@/lib/chart";
 import { enquirySchema, phoneSchema, questionInput } from "@/lib/schemas";
 import { slugify } from "@/lib/utils";
 
@@ -53,6 +55,10 @@ test("dashboard totals match a known set of activity", () => {
   expect(report.daily).toHaveLength(7);
   expect(report.daily.at(-1)).toEqual({ day: "2027-01-10", pdf: 1, enquiry: 0, test: 1 });
   expect(report.topics.map((topic) => topic.slug)).toEqual(["ms-office", "full-forms"]);
+  expect(report.dailyBefore.filter((entry) => entry.pdf)).toEqual([{ day: "2027-01-01", pdf: 1, enquiry: 0, test: 0 }]);
+  expect(report.scores).toEqual([0, 0, 1, 0, 1]);
+  expect(report.week[6]).toEqual([1, 0, 0, 1, 0, 0, 0, 0]); // Sunday the 10th: 01:30 and 10:30 in India
+  expect(report.week.flat().reduce((sum, value) => sum + value)).toBe(3);
 });
 
 test("starter content is valid and complete", () => {
@@ -62,4 +68,29 @@ test("starter content is valid and complete", () => {
   expect(new Set(questions.map((question) => question.text)).size).toBe(100);
   expect(resources).toHaveLength(1);
   for (const notice of notices) expect(slugify(notice.slug)).toBe(notice.slug);
+});
+
+test("chart lines never show more or less than the numbers behind them", () => {
+  const heights = smoothLine([0, 0, 9, 0, 3, 3, 1], 12).match(/-?[\d.]+/g)!.map(Number).filter((_, index) => index % 2); // x, y, x, y
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(25); // 9 of 12
+  expect(Math.max(...heights)).toBeLessThanOrEqual(100);
+  expect([0, 4, 5, 7, 10, 11, 37, 120, 121].map(niceMax)).toEqual([4, 4, 6, 8, 10, 12, 40, 120, 160]);
+  expect(condense(new Array(90).fill(1), 12)).toEqual(new Array(11).fill(8));
+  expect(condense([1, 2, 3], 12)).toEqual([1, 2, 3]);
+});
+
+test("choosing part of a chart finds exactly what is behind it", () => {
+  const at = Date.parse("2027-01-09T20:00:00Z"); // Sunday the 10th, 01:30 in India
+  const events: ActivityEvent[] = [{ type: "pdf", at, subject: "guide", score: 0, total: 0 }, { type: "pdf", at: at - 86_400_000, subject: "guide", score: 0, total: 0 }, { type: "test", at, subject: "ms-office", score: 9, total: 10 }, { type: "enquiry", at, subject: "site", score: 0, total: 0 }];
+  const person = (id: string, change: Partial<Person>): Person => ({ id, kind: "enquiry", name: id, phone: "+919000000001", course: "DCA", createdAt: new Date(at).toISOString(), status: "new", ...change });
+  const people = [person("a", {}), person("b", { kind: "pdf", resourceTitle: "Study Guide", course: "CCC", status: "closed" })];
+  const look = (filter: Omit<Parameters<typeof drill>[0], "title">) => { const found = drill({ title: "", ...filter }, events, people, () => "Study Guide"); return [found.people.map((item) => item.id).join(""), found.pdfs, found.enquiries, found.tests.length, found.unnamed]; };
+  expect(look({ day: "2027-01-10" })).toEqual(["ab", 1, 1, 1, 0]);
+  expect(look({ day: "2027-01-09" })).toEqual(["", 1, 0, 0, 1]);
+  expect(look({ slot: [6, 0] })).toEqual(["ab", 1, 1, 1, 0]);
+  expect(look({ type: "pdf", subject: "guide" })).toEqual(["b", 2, 0, 0, 1]);
+  expect(look({ type: "test", band: 4 })).toEqual(["", 0, 0, 1, 0]);
+  expect(look({ type: "test", band: 0 })).toEqual(["", 0, 0, 0, 0]);
+  expect(look({ course: "DCA" })).toEqual(["a", 0, 0, 0, 0]);
+  expect(look({ status: "closed" })).toEqual(["b", 0, 0, 0, 0]);
 });

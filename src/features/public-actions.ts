@@ -48,11 +48,11 @@ export async function requestPdf(form: FormData): Promise<ActionResult<{ url: st
     console.error("PDF request not saved", error instanceof Error ? error.message : "unknown error");
     return NOT_SAVED;
   }
-  (await cookies()).set(PDF_ACCESS_COOKIE, await signToken("pdf-access", {}, "30d"), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 30 * 86400 });
+  (await cookies()).set(PDF_ACCESS_COOKIE, await signToken("pdf-access", {}, "7d"), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 7 * 86400 });
   return { ok: true, data: { url: await linkFor(resource.id) } };
 }
 
-/** For visitors who already gave their details on this device in the last 30 days. */
+/** For visitors who already gave their details on this device in the last 7 days. */
 export async function requestPdfAgain(resourceId: string): Promise<ActionResult<{ url: string }>> {
   const known = await readToken("pdf-access", (await cookies()).get(PDF_ACCESS_COOKIE)?.value);
   if (!known) return { ok: false, error: "form-needed" };

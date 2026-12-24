@@ -1,18 +1,46 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import SpotlightCard from "@/components/bits/SpotlightCard";
+import BorderGlow from "@/components/bits/BorderGlow";
 import { Badge } from "@/components/ui/badge";
 import type { Course } from "@/features/courses";
+import { courseArt } from "@/features/drawings.mjs";
+import { cn } from "@/lib/utils";
+import { Drawing } from "./drawing";
 
-export function CourseCard({ course, brief = false }: { course: Course; brief?: boolean }) {
-  const Title = brief ? "h3" : "h2"; // On the Courses page the cards come straight after the page title.
-  return (
-    <SpotlightCard theme="light" spotlightColor="#0891b2" intensity={0.5} proximity={0} className="flex h-full flex-col rounded-xl p-6 shadow-none">
-      <div className="flex items-start justify-between gap-3"><Title className="text-2xl">{course.name}</Title>{course.badge && <Badge className="bg-accent text-accent-foreground">{course.badge}</Badge>}</div>
+const glow = ["#22d3ee", "#0891b2", "#fbbf24"];
+/** Drawings below the screen are not worked out until the visitor comes near. The fixed shape keeps their place. */
+const waits = "aspect-[380/214] [content-visibility:auto]";
+
+/** The edge lights up towards the pointer. Brief cards are for the home page, where a `wide` one fills three of five columns with its picture as tall as its neighbour's. */
+export function CourseCard({ course, brief = false, wide = false }: { course: Course; brief?: boolean; wide?: boolean }) {
+  // The picture's own background fills its side of the card, so a taller card never crops the picture.
+  const svg = courseArt(course.name).replace("<svg ", '<svg preserveAspectRatio="xMidYMax meet" '), backdrop = { background: /#\w+/.exec(svg)![0] };
+  const about = (
+    <>
+      <div className="flex items-start justify-between gap-3"><h3 className="text-2xl">{course.name}</h3>{course.badge && <Badge className="bg-accent text-accent-foreground">{course.badge}</Badge>}</div>
       <p className="mt-1 font-semibold text-primary">{course.duration}</p>
-      <p className="mt-3 text-muted-foreground">{course.description}</p>
-      {!brief && <><ul className="mt-5 grid gap-1.5">{course.topics.map((topic) => <li key={topic} className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-success" aria-hidden="true" />{topic}</li>)}</ul><p className="mt-5 border-t pt-4 text-muted-foreground"><strong className="text-foreground">Where it can lead: </strong>{course.career}</p></>}
-      <Link href="/#enquire" className="mt-auto inline-block self-start pt-5 font-semibold text-primary underline-offset-4 hover:underline">Ask about {course.name}</Link>
-    </SpotlightCard>
+      <p className={cn("text-muted-foreground", brief ? "mt-3" : "mt-2")}>{course.description}</p>
+    </>
+  );
+  const link = <Link href={brief ? `/courses#${course.slug}` : "/#enquire"} className="mt-auto inline-block self-start pt-5 font-semibold text-primary underline-offset-4 hover:underline">{brief ? `See what ${course.name} covers` : `Ask about ${course.name}`}</Link>;
+  return (
+    <BorderGlow backgroundColor="#ffffff" borderRadius={20} glowRadius={28} glowIntensity={0.5} glowColor="190 85 42" fillOpacity={0.12} colors={glow} className="h-full rounded-xl">
+      {brief ? (
+        <div className="flex h-full flex-col overflow-hidden rounded-[19px]">
+          <div style={backdrop}><Drawing svg={svg} className={cn(waits, wide && "lg:aspect-[2.715] lg:[&>svg]:h-full")} /></div>
+          <div className="flex flex-1 flex-col p-6">{about}{link}</div>
+        </div>
+      ) : (
+        // Picture beside the facts from 640px, so one whole course fits on a small laptop screen.
+        <div className="flex h-full flex-col overflow-hidden rounded-[19px]">
+          <div className="sm:grid sm:grid-cols-[42%_1fr]"><div className="relative" style={backdrop}><Drawing svg={svg} className={cn(waits, "sm:absolute sm:inset-0 sm:aspect-auto sm:[&>svg]:h-full")} /></div><div className="p-5">{about}</div></div>
+          <div className="flex flex-1 flex-col border-t p-5">
+            <ul className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">{course.topics.map((topic) => <li key={topic} className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-success" aria-hidden="true" />{topic}</li>)}</ul>
+            <p className="mt-4 text-muted-foreground"><strong className="text-foreground">Where it can lead: </strong>{course.career}</p>
+            {link}
+          </div>
+        </div>
+      )}
+    </BorderGlow>
   );
 }

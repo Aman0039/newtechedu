@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import QRCode from "qrcode";
-import { byteArt, courseArt, coverArt, internetArt, mark, networkArt, omrArt, packetsArt, partsArt, pathArt, topologyArt } from "./pdf/art.mjs";
+import { byteArt, courseArt, coverArt, internetArt, mark, networkArt, omrArt, packetsArt, partsArt, pathArt, topologyArt } from "../src/features/drawings.mjs";
 
 const questions = JSON.parse(readFileSync("content/seed/questions.json", "utf8"));
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

@@ -13,11 +13,11 @@ import { AdminHeader, DeleteDialog, Empty, Saved, useAdminAction } from "./parts
 const PAGE = 25;
 const readable = (phone: string) => phone.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");
 
-export function LeadsManager({ leads, cutoff }: { leads: Lead[]; cutoff: string }) {
+export function LeadsManager({ leads, cutoff, firstStatus }: { leads: Lead[]; cutoff: string; /** The dashboard opens this page with one status already chosen. */ firstStatus: string }) {
   const action = useAdminAction();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState(firstStatus);
   const [page, setPage] = useState(0);
   const [deleting, setDeleting] = useState<Lead | null>(null);
   const needle = query.trim().toLowerCase();

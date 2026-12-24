@@ -4,10 +4,10 @@ import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { checkCredentials, endSession, requireAdmin, startSession } from "@/lib/auth";
+import { changePassword, checkCredentials, endSession, requireAdmin, startSession } from "@/lib/auth";
 import { MAX_PDF_BYTES } from "@/lib/constants";
 import { allowRequest } from "@/lib/request";
-import { invalid, noticeInput, profileInput, questionInput, resourceInput, type ActionResult, type Notice, type Question, type Resource } from "@/lib/schemas";
+import { invalid, noticeInput, passwordInput, profileInput, questionInput, resourceInput, type ActionResult, type Notice, type Question, type Resource } from "@/lib/schemas";
 import { ConflictError, getStore, StorageUnavailableError } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 import { noticesDoc, profileDoc, questionsDoc, resourcesDoc } from "./content";
@@ -47,6 +47,14 @@ export async function signIn(form: FormData): Promise<ActionResult> {
 export async function signOut() {
   await endSession();
   redirect("/admin");
+}
+
+export async function savePassword(input: z.input<typeof passwordInput>) {
+  return asAdmin(async () => {
+    const { current, next } = passwordInput.parse(input);
+    if (!(await allowRequest("password", 8, 600))) throw new UserError("Too many attempts. Please wait 10 minutes and try again.");
+    if (!(await changePassword(current, next))) throw new z.ZodError([{ code: "custom", path: ["current"], message: "This is not your current password", input: undefined }]);
+  });
 }
 
 interface Item { id: string; updatedAt: string }

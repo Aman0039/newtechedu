@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Quiz } from "@/components/site/quiz";
+import { TopicArt } from "@/components/site/topic-art";
 import { getPublicQuestions } from "@/features/content";
 import { getTopic, topics } from "@/features/topics";
 
@@ -16,5 +17,6 @@ export default async function TopicPage({ params }: PageProps<"/practice/[topic]
   if (!topic) notFound();
   const questions = await getPublicQuestions(topic.slug);
   if (!questions.length) notFound();
-  return <Quiz topic={topic} questions={questions} />;
+  const others = (await Promise.all(topics.map(async ({ slug, title }) => ({ slug, title, open: slug !== topic.slug && (await getPublicQuestions(slug)).length > 0 })))).filter((item) => item.open);
+  return <Quiz key={topic.slug} topic={topic} questions={questions} others={others} art={<TopicArt slug={topic.slug} className="mx-auto max-w-xl rounded-2xl" />} />;
 }

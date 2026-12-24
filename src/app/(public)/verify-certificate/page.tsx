@@ -1,14 +1,25 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { CertificateCheck } from "@/components/site/certificate-check";
+import { site, telLink } from "@/features/site";
 
 export const metadata: Metadata = { title: "Verify a certificate", description: "Check that a New Tech computer certificate is genuine by entering its certificate number.", alternates: { canonical: "/verify-certificate" } };
 
+const facts = [
+  ["What you see", "The student’s name, the course and the issue date from our records."],
+  ["What stays private", "We show only part of the father’s name and never the address."],
+];
+
 export default function VerifyPage() {
   return (
-    <div className="shell grid items-start gap-12 pb-24 pt-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:pt-20">
-      <div><h1 className="text-4xl sm:text-5xl lg:text-6xl">Verify a certificate</h1><p className="mt-5 max-w-xl text-lg text-muted-foreground">Enter the number printed on a New Tech certificate to check that it is genuine. You can then see it and download a digital copy.</p><CertificateCheck /></div>
-      <figure><Image unoptimized loading="eager" src="/certificate-sample.svg" alt="Sample of a New Tech digital certificate with the student’s name, course, certificate number and issue date" width={1120} height={792} className="h-auto w-full rounded-lg border shadow-xl shadow-stone-900/10" /><figcaption className="mt-3 text-muted-foreground">Sample of the digital copy. The printed certificate may look different.</figcaption></figure>
-    </div>
+    <>
+      <CertificateCheck />
+      <section aria-labelledby="about-check" className="shell py-14 lg:py-20">
+        <h2 id="about-check" className="text-3xl sm:text-4xl">What the check shows</h2>
+        <dl className="mt-8 grid gap-8 text-lg md:grid-cols-3 md:gap-10">
+          {facts.map(([title, text]) => <div key={title}><dt className="font-display text-xl font-bold">{title}</dt><dd className="mt-1.5 text-muted-foreground">{text}</dd></div>)}
+          <div><dt className="font-display text-xl font-bold">If a result looks wrong</dt><dd className="mt-1.5 text-muted-foreground">Call us on <a className="whitespace-nowrap font-semibold text-primary underline underline-offset-4" href={telLink(site.phones[0]!)}>{site.phones[0]}</a>.</dd></div>
+        </dl>
+      </section>
+    </>
   );
 }

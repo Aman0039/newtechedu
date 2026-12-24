@@ -45,7 +45,7 @@ test("home page animates and still shows everything", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn computers by using them.");
   await expect(page.locator("[data-packet]").first()).toBeAttached();
   await page.locator("#enquire").scrollIntoViewIfNeeded();
-  await expect(page.getByRole("button", { name: "Send enquiry" })).toBeVisible();
+  await expect(page.locator("#enquire").getByRole("button", { name: "Continue" })).toBeVisible();
   for (const link of await page.getByRole("link", { name: /^Ask about/ }).all()) await expect(link).toBeAttached();
 });
 
@@ -69,7 +69,7 @@ test("the Enquire button works from another page", async ({ page }) => {
 
 test("a full test works by keyboard and survives a refresh", async ({ page }) => {
   await page.goto("/practice/ms-office");
-  await page.getByRole("button", { name: "10 questions" }).click();
+  await page.getByRole("button", { name: "Start test" }).click();
   for (let number = 1; number <= 10; number++) {
     await expect(page.getByText(`Question ${number} of 10`)).toBeVisible();
     if (number === 4) { await page.reload(); await expect(page.getByText("Question 4 of 10")).toBeVisible(); }
@@ -85,7 +85,8 @@ test("a full test works by keyboard and survives a refresh", async ({ page }) =>
 test("a question works by touch and explains the answer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/practice/full-forms");
-  await page.getByRole("button", { name: "20 questions" }).click();
+  await page.getByRole("radio", { name: "20 questions" }).click();
+  await page.getByRole("button", { name: "Start test" }).click();
   await page.getByRole("listitem").getByRole("button").first().click();
   await expect(page.getByRole("status").filter({ hasText: /Correct\.|The answer is/ })).toBeVisible();
   await expect(page.getByRole("listitem").getByRole("button").first()).toBeDisabled();
@@ -102,11 +103,22 @@ test("enquiry form explains mistakes and keeps what was typed", async ({ page })
   await page.goto("/#enquire");
   await page.getByLabel("Full name").fill("Venkatanarasimharaju Subramaniam");
   await page.getByLabel("Mobile number").fill("12345");
-  await page.getByRole("button", { name: "Send enquiry" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Enter a 10-digit mobile number")).toBeVisible();
   await expect(page.getByLabel("Mobile number")).toBeFocused();
   await expect(page.getByLabel("Full name")).toHaveValue("Venkatanarasimharaju Subramaniam");
   await page.getByLabel("Mobile number").fill("+91 98765 43210");
+  await page.getByLabel("Email (optional)").fill("not an email");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(page.getByLabel("Email (optional)")).toBeFocused(); // Back to the step that has the mistake.
+  await page.getByLabel("Email (optional)").fill("");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(page.locator("#enquiry-course-error")).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByLabel("Full name")).toHaveValue("Venkatanarasimharaju Subramaniam");
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("radio", { name: "DCA:" }).check();
   await page.getByRole("button", { name: "Send enquiry" }).click();
   await expect(page.getByRole("heading", { name: "Enquiry sent" })).toBeVisible();
@@ -116,6 +128,7 @@ test("enquiry form says so when it cannot send", async ({ page }) => {
   await page.goto("/#enquire");
   await page.getByLabel("Full name").fill("Asha Kumari");
   await page.getByLabel("Mobile number").fill("9876543210");
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("radio", { name: "DCA:" }).check();
   await page.route("**/*", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
   await page.getByRole("button", { name: "Send enquiry" }).click();
@@ -149,6 +162,9 @@ test("PDFs need contact details once, then a private link", async ({ page, reque
   await dialog.getByRole("button", { name: "Download PDF" }).click();
   expect((await first).suggestedFilename()).toBe("New-Tech-Computer-Study-Guide.pdf");
   await expect(page.getByText("is downloading")).toBeVisible();
+  const seen = (await page.context().cookies()).find((cookie) => cookie.name === "nt_pdf")!;
+  expect(seen.httpOnly).toBe(true);
+  expect(Math.round((seen.expires - Date.now() / 1000) / 86400)).toBe(7); // Remembered for a week.
 
   const second = page.waitForEvent("download");
   await page.getByRole("button", { name: "Get the free PDF: New Tech Computer Study Guide" }).click();
@@ -183,10 +199,12 @@ test("certificate check never sends letters and shows each result", async ({ pag
   }
 });
 
-test("a genuine certificate opens in a dialog with confetti and downloads as an SVG", async ({ page }) => {
+test("a genuine certificate opens in a dialog with confetti and downloads as a PNG", async ({ page }) => {
   const certificate = { number: "12345", name: 'Test <img src=x onerror="alert(1)"> & Student', father: "R•••• K••••", course: "Advanced Diploma in Computer Application Plus", issued: "05-01-2024" };
   await page.route("**/api/certificate", (route) => route.fulfill({ json: { status: "verified", certificate } }));
-  for (const [width, height] of [[360, 740], [1366, 650], [1920, 1080]] as const) {
+  // Keeps the text of the drawing, because the site's security rules stop scripts from reading it back.
+  await page.addInitScript(() => { const make = URL.createObjectURL.bind(URL); URL.createObjectURL = (file) => { if (file instanceof Blob && file.type === "image/svg+xml") void file.text().then((drawing) => Object.assign(window, { drawing })); return make(file); }; });
+  for (const [width, height] of [[360, 740], [1024, 600], [1366, 650], [1920, 1080]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/verify-certificate");
     await page.getByLabel("Certificate number").fill("12345");
@@ -196,13 +214,18 @@ test("a genuine certificate opens in a dialog with confetti and downloads as an 
     await expect(page.locator("[data-confetti]")).toBeAttached();
     await expect(page.locator("[data-slot=dialog-overlay]")).toHaveCSS("backdrop-filter", /blur/);
     expect(await dialog.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(0);
-    const [download] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("link", { name: "Download as SVG" }).click()]);
-    expect(download.suggestedFilename()).toBe("new-tech-certificate-12345.svg");
-    const svg = await readFile((await download.path())!, "utf8");
-    expect(svg.match(/@font-face/g)).toHaveLength(3);
-    const parsed = await page.evaluate((text) => { const file = new DOMParser().parseFromString(text, "image/svg+xml"); return { broken: !!file.querySelector("parsererror"), injected: !!file.querySelector("img"), words: file.documentElement.textContent }; }, svg);
-    expect(parsed).toMatchObject({ broken: false, injected: false });
-    expect(parsed.words).toContain(certificate.name);
+    await expect(dialog.getByRole("button", { name: "Download as PNG" })).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => dialog.evaluate((node) => { const box = node.getBoundingClientRect(); return [Math.abs(box.left + box.right - document.documentElement.clientWidth) <= 2, Math.abs(box.top + box.bottom - window.innerHeight) <= 2]; })).toEqual([true, true]);
+    const drawing = await page.evaluate(() => { const text = (window as unknown as { drawing: string }).drawing; const file = new DOMParser().parseFromString(text, "image/svg+xml"); return { fonts: text.match(/@font-face/g)?.length, broken: !!file.querySelector("parsererror"), injected: !!file.querySelector("img"), words: file.documentElement.textContent }; });
+    expect(drawing).toMatchObject({ fonts: 3, broken: false, injected: false });
+    expect(drawing.words).toContain(certificate.name);
+    await expect(dialog.getByRole("img", { name: /^Certificate 12345/ })).toHaveCSS("pointer-events", "none"); // Its menu would save the drawing as an SVG.
+    await expect(dialog.getByText("SVG")).toHaveCount(0);
+    const [download] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Download as PNG" }).click()]);
+    expect(download.suggestedFilename()).toBe("new-tech-certificate-12345.png");
+    const png = await readFile((await download.path())!);
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([3360, 2376]);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: "View certificate" })).toBeFocused();
@@ -263,8 +286,43 @@ test("the PDF form fits without scrolling, and every step is accessible", async 
   }
 });
 
-test("an expired download link explains what to do", async ({ page }) => {
+test("an expired download link explains what to do", async ({ page, request }) => {
+  expect((await request.get("/api/download?token=old", { maxRedirects: 0 })).headers().location).toBe("/resources?expired=1");
   await page.goto("/api/download?token=old");
   await expect(page).toHaveURL(/\/resources\?expired/);
   await expect(page.getByText("That download link has expired")).toBeVisible();
+});
+
+test("the phone keyboard never covers the field being filled in", async ({ page }) => {
+  // A browser test has no real keyboard. This changes what the browser reports, exactly as a phone does when its keyboard opens.
+  await page.addInitScript(() => {
+    const view = Object.assign(new EventTarget(), { offsetTop: 0, scale: 1, cover: 0 });
+    Object.defineProperty(view, "height", { get: () => window.innerHeight - view.cover });
+    Object.defineProperty(window, "visualViewport", { value: view });
+    Object.assign(window, { keyboard: (cover: number, offsetTop = 0) => { Object.assign(view, { cover, offsetTop }); view.dispatchEvent(new Event("resize")); } });
+  });
+  const keyboard = (cover: number, top = 0) => page.evaluate(([size, move]) => (window as unknown as { keyboard: (size: number, move: number) => void }).keyboard(size!, move!), [cover, top]);
+  const dialog = page.getByRole("dialog");
+  // The last number is how far an iPhone has pushed the page up by itself. The two last screens are shrunk by the phone, or lie on their side.
+  for (const [width, height, cover, top] of [[320, 568, 260, 0], [360, 740, 330, 0], [390, 844, 390, 120], [768, 1024, 400, 0], [360, 330, 0, 0], [740, 360, 200, 0]] as const) {
+    const where = `${width}x${height}`, seen = height - cover;
+    await page.setViewportSize({ width, height });
+    await page.goto("/resources");
+    await page.getByRole("button", { name: /^Get the free PDF/ }).click();
+    await expect(dialog).toBeVisible();
+    const inSight = async (label: string) => {
+      const field = dialog.getByLabel(label); await field.focus();
+      await expect.poll(async () => { const box = (await field.boundingBox())!; return box.y >= top && box.y + box.height <= top + seen; }, `${label} at ${where}`).toBe(true);
+      await expect.poll(async () => { const frame = (await dialog.boundingBox())!; return frame.y >= top && frame.y + frame.height <= top + seen; }, `the whole card at ${where}`).toBe(true);
+    };
+    await keyboard(cover, top);
+    await inSight("Full name"); await dialog.getByLabel("Full name").fill("Asha Kumari");
+    await inSight("Mobile number"); await dialog.getByLabel("Mobile number").fill("9876543210");
+    await page.keyboard.press("Enter");
+    await dialog.getByRole("radio", { name: "DTP:" }).check();
+    await dialog.getByRole("button", { name: "Continue" }).click();
+    await inSight("Email (optional)");
+    await keyboard(0);
+    if (height > 480) await expect(dialog).not.toHaveAttribute("data-tight");
+  }
 });

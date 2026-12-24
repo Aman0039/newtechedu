@@ -7,13 +7,17 @@ test.use({ storageState: ADMIN_STATE });
 const pdf = (pages: number) => ({ name: "file.pdf", mimeType: "application/pdf", buffer: Buffer.from(`%PDF-1.4\n${"<</Type /Page>>\n".repeat(pages)}%%EOF`) });
 
 test("notices: create, publish, pin, edit and delete show on the website", async ({ page, context }) => {
+  test.slow(); // About 15 page loads in two tabs, while other tests run beside it.
   const site = await context.newPage();
   await page.goto("/admin/notices");
   await page.getByRole("button", { name: "New notice" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Title is required")).toBeVisible();
   await page.getByLabel("Title").fill("Diwali holiday");
   await page.getByLabel("Message").fill("<b>Closed</b> on Monday.\n\nOpen on Tuesday.");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Diwali holiday" })).toBeVisible();
   await page.getByRole("button", { name: "Save as draft" }).click();
   await expect(page.getByText("Draft saved")).toBeVisible();
   await site.goto("/notices"); await expect(site.getByText("Diwali holiday")).toHaveCount(0);
@@ -21,6 +25,7 @@ test("notices: create, publish, pin, edit and delete show on the website", async
   await page.bringToFront(); // Chrome slows down hidden tabs
 
   await page.getByRole("button", { name: "Edit Diwali holiday" }).click();
+  await page.getByRole("button", { name: "Check" }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Notice published")).toBeVisible();
@@ -58,7 +63,7 @@ test("notices: create, publish, pin, edit and delete show on the website", async
 
 test("editing the same question in two windows cannot lose work", async ({ page, context }) => {
   const other = await context.newPage();
-  for (const tab of [page, other]) { await tab.goto("/admin/questions"); await tab.getByLabel("Topic", { exact: true }).selectOption("computer-basics"); await tab.getByRole("button", { name: /^Edit question: How many bits make one byte/ }).click(); }
+  for (const tab of [page, other]) { await tab.goto("/admin/questions"); await tab.getByLabel("Topic", { exact: true }).selectOption("computer-basics"); await tab.getByRole("button", { name: /^Edit question: How many bits make one byte/ }).click(); await tab.getByRole("button", { name: "Explanation" }).click(); }
   await page.getByLabel("Explanation").fill("First window."); await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Question published")).toBeVisible();
   await other.getByLabel("Explanation").fill("Second window."); await other.getByRole("button", { name: "Save changes" }).click();
@@ -71,12 +76,15 @@ test("questions: create, find, edit and delete", async ({ page, request }) => {
   await expect(page.getByText("20 questions in Tally & GST")).toBeVisible();
   await page.getByRole("button", { name: "New question" }).click();
   await page.getByRole("textbox", { name: "Question" }).fill("What is a test voucher?");
+  await page.getByRole("button", { name: "Next" }).click();
   for (const [index, text] of ["One", "Two", "Two", "Four"].entries()) await page.getByRole("textbox", { name: `Option ${index + 1}` }).fill(text);
   await page.getByRole("radio", { name: "Option 4 is correct" }).check();
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Explanation").fill("Because it is four.");
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("The four options must be different")).toBeVisible();
   await page.getByRole("textbox", { name: "Option 3" }).fill("Three");
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("21 questions in Tally & GST")).toBeVisible();
   await expect.poll(async () => (await request.get("/practice/tally-gst")).text()).toContain("What is a test voucher?");
@@ -97,6 +105,7 @@ test("PDFs: upload, publish, replace and delete", async ({ page, context }) => {
   await page.getByRole("button", { name: "Upload a PDF" }).click();
   await page.getByLabel("Title").fill("Typing Guide");
   await page.getByLabel("Short description").fill("Ten finger practice.");
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("PDF file").setInputFiles({ name: "fake.pdf", mimeType: "application/pdf", buffer: Buffer.from("<script>not a pdf</script>") });
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByRole("dialog").getByRole("alert").filter({ hasText: /PDF/ })).toBeVisible();
@@ -107,6 +116,7 @@ test("PDFs: upload, publish, replace and delete", async ({ page, context }) => {
   await expect(site.getByRole("article").filter({ hasText: "Ten finger practice." }).getByText("2 pages")).toBeVisible();
 
   await page.getByRole("button", { name: "Edit Typing Guide" }).click();
+  await page.getByRole("button", { name: "File" }).click();
   await page.getByLabel("Replace the file (optional)").setInputFiles(pdf(3));
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Typing Guide" }).getByText("3 pages")).toBeVisible();
@@ -121,7 +131,8 @@ test("PDFs: upload, publish, replace and delete", async ({ page, context }) => {
 test("profile: photo and details change on the home page", async ({ page, context }) => {
   const site = await context.newPage();
   await page.goto("/admin/profile");
-  await page.getByLabel("Photo file").setInputFiles("public/images/bgimg.webp");
+  // A file set before the page's scripts have started goes unnoticed, so try until the photo opens.
+  await expect(async () => { await page.getByLabel("Photo file").setInputFiles("public/images/bgimg.webp"); await expect(page.getByLabel("Zoom")).toBeVisible({ timeout: 2_000 }); }).toPass();
   await page.getByLabel("Zoom").fill("1.5");
   await page.getByRole("button", { name: "Use this photo" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
@@ -134,7 +145,11 @@ test("profile: photo and details change on the home page", async ({ page, contex
   await expect(site.getByText("Teaches with patience.")).toBeVisible();
   const photo = site.getByAltText("Portrait of Mr. Test Director");
   await expect(photo).toHaveAttribute("src", /media/);
+  await photo.scrollIntoViewIfNeeded();
   await expect.poll(() => photo.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+  // Saved upright and large enough to stay sharp.
+  const saved = decodeURIComponent((await photo.getAttribute("src"))!).match(/\/media\/[\w-]+\.webp/)![0];
+  expect(await site.evaluate(async (path) => { const image = new Image(); image.src = path; await image.decode(); return [image.naturalWidth, image.naturalHeight]; }, saved)).toEqual([832, 1040]);
   await page.reload(); await expect(page.getByLabel("Title")).toHaveValue("Director & Lead Instructor");
 });
 
@@ -143,6 +158,7 @@ test("a contact arrives, is counted, updated, exported and deleted", async ({ pa
   await visitor.goto("/#enquire");
   await visitor.getByLabel("Full name").fill("Kavita Contact");
   await visitor.getByLabel("Mobile number").fill("9000011111");
+  await visitor.getByRole("button", { name: "Continue" }).click();
   await visitor.getByRole("radio", { name: "Tally & GST:" }).check();
   await visitor.getByRole("button", { name: "Send enquiry" }).click();
   await expect(visitor.getByRole("heading", { name: "Enquiry sent" })).toBeVisible();
@@ -151,10 +167,27 @@ test("a contact arrives, is counted, updated, exported and deleted", async ({ pa
   await page.goto("/admin/dashboard?days=7");
   await expect(page.getByText("Kavita Contact")).toBeVisible();
   await expect(page.locator("dl > div").filter({ hasText: "Admission enquiries" }).locator("dd span").first()).toHaveText(/^[1-9]\d*$/);
-  await page.getByRole("button", { name: "Enquiries" }).click();
+  await page.getByRole("button", { name: "Enquiries", exact: true }).click();
   await page.getByRole("group", { name: /Use the left and right arrow keys/ }).focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("status").filter({ hasText: /enquir/ })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Enquiries on" })).toBeVisible();
+
+  // Every chart opens the people or tests behind it.
+  const details = page.getByRole("dialog");
+  await page.keyboard.press("Enter");
+  await expect(details.getByText("Everything recorded on this day")).toBeVisible();
+  await expect(details.getByText("Kavita Contact")).toBeVisible();
+  await page.keyboard.press("Escape"); await expect(details).toHaveCount(0);
+  await expect(page.getByRole("group", { name: /Use the left and right arrow keys/ })).toBeFocused();
+  for (const name of ["Admission enquiries: see details", /^Waiting for a call/, /^Tally & GST\s*\d/, /[1-9]\d* visitor actions?$/]) {
+    await page.getByRole("button", { name }).first().click();
+    await expect(details.getByRole("heading").first()).toBeVisible();
+    if (typeof name === "string" || name.source.startsWith("^")) await expect(details.getByText("Kavita Contact")).toBeVisible();
+    await page.keyboard.press("Escape"); await expect(details).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Tests completed: see details" }).click();
+  await expect(details.getByText("Kavita Contact")).toHaveCount(0); // Tests carry no names.
+  await page.keyboard.press("Escape");
 
   await page.goto("/admin/leads");
   await page.getByLabel("Search contacts").fill("90000 11111");
@@ -183,5 +216,8 @@ test("admin screens are accessible on phone and desktop, light and dark", async 
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       expect(violations.map((item) => `${name} ${width} ${theme} ${item.id}: ${item.nodes.map((node) => node.target).join(" | ")}`)).toEqual([]);
     }
+    await page.goto("/admin/dashboard"); await page.getByRole("button", { name: "PDF requests: see details" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map((item) => `details ${theme} ${item.id}`)).toEqual([]);
   }
 });

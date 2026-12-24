@@ -34,26 +34,43 @@ export function summarise(events: ActivityEvent[]): Summary {
   };
 }
 
+/** Three-hour parts of the day in the busiest-times map. */
+export const DAY_PARTS = 8;
+export const SCORE_BANDS = ["0–19", "20–39", "40–59", "60–79", "80–100"];
+/** Day of the week from Monday, and part of the day, in India. */
+export const slotOf = (at: number): [number, number] => { const local = new Date(at + IST); return [(local.getUTCDay() + 6) % 7, Math.floor(local.getUTCHours() / 3)]; };
+export const bandOf = ({ score, total }: { score: number; total: number }) => Math.min(SCORE_BANDS.length - 1, Math.floor((score / total) * SCORE_BANDS.length));
+
+function perDay(events: ActivityEvent[], from: number, days: number) {
+  const daily = Array.from({ length: days }, (_, index) => ({ day: dayOf(from + index * DAY), pdf: 0, enquiry: 0, test: 0 }));
+  const byDay = new Map(daily.map((entry) => [entry.day, entry]));
+  for (const event of events) { const entry = byDay.get(dayOf(event.at)); if (entry) entry[event.type] += 1; }
+  return daily;
+}
+
 export function buildReport(events: ActivityEvent[], days: number, now: number) {
   const to = startOfDay(now) + DAY;
   const from = to - days * DAY;
   const current = events.filter((event) => event.at >= from && event.at < to);
   const previous = events.filter((event) => event.at >= from - days * DAY && event.at < from);
-  const daily = Array.from({ length: days }, (_, index) => ({ day: dayOf(from + index * DAY), pdf: 0, enquiry: 0, test: 0 }));
-  const byDay = new Map(daily.map((entry) => [entry.day, entry]));
-  for (const event of current) { const entry = byDay.get(dayOf(event.at)); if (entry) entry[event.type] += 1; }
+  const daily = perDay(current, from, days);
 
   const pdfs = new Map<string, number>();
   const topics = new Map<string, { tests: number; ratio: number }>();
+  const week = Array.from({ length: 7 }, () => new Array<number>(DAY_PARTS).fill(0)); // Monday first, India time
+  const scores = new Array<number>(SCORE_BANDS.length).fill(0);
   for (const event of current) {
+    const [weekday, part] = slotOf(event.at);
+    week[weekday]![part]! += 1;
     if (event.type === "pdf") pdfs.set(event.subject, (pdfs.get(event.subject) ?? 0) + 1);
     if (event.type === "test" && event.total > 0) {
       const entry = topics.get(event.subject) ?? { tests: 0, ratio: 0 };
+      scores[bandOf(event)]! += 1;
       topics.set(event.subject, { tests: entry.tests + 1, ratio: entry.ratio + event.score / event.total });
     }
   }
   return {
-    current: summarise(current), previous: summarise(previous), daily,
+    current: summarise(current), previous: summarise(previous), daily, dailyBefore: perDay(previous, from - days * DAY, days), week, scores, from, to, events: current,
     topPdfs: [...pdfs].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count).slice(0, 5),
     topics: [...topics].map(([slug, entry]) => ({ slug, tests: entry.tests, average: Math.round((entry.ratio / entry.tests) * 100) })).sort((a, b) => a.average - b.average),
   };

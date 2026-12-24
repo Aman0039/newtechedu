@@ -1,6 +1,6 @@
 import { ADMIN_STATE, expect, test } from "./fixtures";
 
-const panel = ["dashboard", "leads", "notices", "questions", "resources", "profile"].map((name) => `/admin/${name}`);
+const panel = ["dashboard", "leads", "notices", "questions", "resources", "profile", "password"].map((name) => `/admin/${name}`);
 
 test("signed-out visitors reach no admin page or API", async ({ page, request, context, baseURL }) => {
   for (const path of panel) { await page.goto(path); await expect(page).toHaveURL("/admin"); }
@@ -17,6 +17,7 @@ test("an admin action replayed without the session changes nothing", async ({ br
   await page.getByRole("button", { name: "New notice" }).click();
   await page.getByLabel("Title").fill("Replay target");
   await page.getByLabel("Message").fill("Saved by the real admin.");
+  await page.getByRole("button", { name: "Next" }).click();
   const sent = page.waitForRequest((request) => request.method() === "POST" && !!request.headers()["next-action"]);
   await page.getByRole("button", { name: "Save as draft" }).click();
   const original = await sent;

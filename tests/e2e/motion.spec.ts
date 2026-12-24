@@ -48,26 +48,34 @@ test("home text never shows, vanishes and shows again", async ({ page }) => {
 });
 
 test("each step lights up as the message arrives, not before", async ({ page }) => {
+  test.slow();
   await page.setViewportSize({ width: 1366, height: 850 });
   await page.goto("/");
   const start = await page.evaluate(() => document.querySelector("[data-hold]")!.getBoundingClientRect().top + window.scrollY);
   await jump(page, start);
-  await expect(page.locator("[data-steps] .border-signal")).toHaveCount(1);
-  for (const distance of [0, 250, 500, 820, 1220, 1590, 900]) {
-    await jump(page, start + distance);
-    // Every frame for 0.9s. The lights may be a few frames behind a fast dot, but never stay wrong.
-    const wrong = await page.evaluate(async () => {
-      const dot = document.querySelector<HTMLElement>("[data-scene] [data-packet]")!; let now = 0, longest = 0;
-      for (const end = performance.now() + 900; performance.now() < end;) {
-        await new Promise(requestAnimationFrame);
-        const lit = document.querySelectorAll("[data-steps] .border-signal").length - 1;
-        now = lit === Math.floor(parseFloat(dot.style.left) / 25 + 0.12) ? 0 : now + 1; longest = Math.max(longest, now);
-      }
-      return { longest, atRest: now };
-    });
-    expect(wrong.atRest, `at ${distance}px`).toBe(0);
-    expect(wrong.longest, `at ${distance}px`).toBeLessThanOrEqual(4);
-  }
+  const lit = page.locator("[data-steps] .border-signal");
+  await expect(lit).toHaveCount(1);
+  // Down and up again. Each time a light changes, the packet must be at that station of the drawing.
+  const changes = await page.evaluate(async (top) => {
+    const stations = [[84, 214], [206, 158], [316, 176], [470, 268], [84, 150]] as const;
+    const packet = document.querySelector<SVGGElement>("[data-scene] [data-packet]")!;
+    const count = () => document.querySelectorAll("[data-steps] .border-signal").length;
+    const found: { step: string; away: number }[] = []; let before = count();
+    const frame = async () => {
+      await new Promise(requestAnimationFrame);
+      const now = count(); if (now === before) return;
+      const { e, f } = packet.transform.baseVal.consolidate()!.matrix, [x, y] = stations[Math.max(now, before) - 1]!;
+      found.push({ step: `${before}>${now}`, away: Math.hypot(e - x, f - y) }); before = now;
+    };
+    for (let y = 0; y <= 2400; y += 12) { window.scrollTo(0, top + y); await frame(); }
+    for (let rest = 0; rest < 900 && count() < 5; rest++) await frame();
+    for (let y = 2400; y >= 0; y -= 12) { window.scrollTo(0, top + y); await frame(); }
+    for (let rest = 0; rest < 900 && count() > 1; rest++) await frame();
+    return found;
+  }, start);
+  expect(changes.map((change) => change.step)).toEqual(["1>2", "2>3", "3>4", "4>5", "5>4", "4>3", "3>2", "2>1"]);
+  for (const change of changes) expect(change.away, change.step).toBeLessThan(40);
+  for (const [distance, steps] of [[375, 2], [2385, 5], [750, 3], [1830, 4], [0, 1]] as const) { await jump(page, start + distance); await expect(lit, `at ${distance}px`).toHaveCount(steps, { timeout: 15_000 }); }
 });
 
 test("on a phone the steps light up while scrolling", async ({ page }) => {
@@ -75,9 +83,12 @@ test("on a phone the steps light up while scrolling", async ({ page }) => {
   await page.goto("/");
   const lit = page.locator("[data-steps] .border-signal");
   await expect(lit).toHaveCount(1);
-  await page.locator("[data-steps] > li").last().scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 700);
-  await expect(lit).toHaveCount(5);
+  // One hard flick to the last step. The message still walks there, with the drawing in view.
+  await page.locator("[data-steps] > li").last().evaluate((step) => step.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(1500);
+  expect(await lit.count()).toBeLessThan(4);
+  await expect(page.locator("[data-art]")).toBeInViewport({ ratio: 1 });
+  await expect(lit).toHaveCount(5, { timeout: 15_000 });
 });
 
 test("numbers count up to the right value", async ({ page }) => {

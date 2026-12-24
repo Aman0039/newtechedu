@@ -24,16 +24,16 @@ export function Navbar() {
   const close = () => menu.current?.close();
 
   return (
-    <header className={cn("sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm transition-colors", scrolled ? "border-border" : "border-transparent")}>
+    <header className={cn("sticky top-0 z-40 border-b bg-ink text-white transition-colors", scrolled ? "border-white/15" : "border-transparent")}>
       <div className="shell flex h-16 items-center justify-between gap-6 lg:h-18">
-        <HomeLink aria-label="New Tech, home" className="flex"><Logo /></HomeLink>
+        <HomeLink aria-label="New Tech, home" className="flex"><Logo inverse /></HomeLink>
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {navigation.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={current(item.href)} className="rounded-lg px-3.5 py-2.5 font-semibold text-stone-700 hover:bg-secondary hover:text-foreground aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{item.label}</Link>
+            <Link key={item.href} href={item.href} aria-current={current(item.href)} className="rounded-lg px-3.5 py-2.5 font-semibold text-stone-300 hover:bg-white/10 hover:text-white aria-[current=page]:text-signal aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{item.label}</Link>
           ))}
-          <Button asChild className="ml-3"><Link href="/#enquire">Enquire</Link></Button>
+          <Button asChild className="ml-3 bg-signal text-cyan-950 hover:bg-cyan-300"><Link href="/#enquire">Enquire</Link></Button>
         </nav>
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu className="size-6" /></Button>
+        <Button variant="ghost" size="icon" className="hover:bg-white/10 hover:text-white lg:hidden" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu className="size-6" /></Button>
       </div>
       <dialog ref={menu} aria-label="Menu" className="m-0 h-dvh max-h-none w-full max-w-none bg-ink text-white backdrop:bg-ink">
         <div className="shell flex h-16 items-center justify-between"><HomeLink onClick={close} aria-label="New Tech, home" className="flex"><Logo inverse /></HomeLink><button type="button" onClick={close} aria-label="Close menu" className="grid size-11 place-items-center rounded-lg hover:bg-white/10"><X className="size-6" /></button></div>

@@ -8,6 +8,8 @@
   --muted: #f5f5f4; --muted-foreground: #57534e; --accent: #ecfeff; --accent-foreground: #164e63;
   --destructive: #b91c1c; --success: #047857; --notice: #b45309; --border: #e7e5e4; --input: #a8a29e; --ring: #0891b2; --radius: 0.75rem;
   --chart: #0891b2; --signal: #22d3ee;
+  /* Chart colours, checked for colour-blind readers on the card colour of each theme. Stages run from "needs a call" to "done". */
+  --series-pdf: #0891b2; --series-enquiry: #e8590c; --series-test: #7c3aed; --stage-new: #155e75; --stage-contacted: #0891b2; --stage-closed: #56b6ce;
 }
 [data-theme="dark"], :root:has([data-theme="dark"]) {
   color-scheme: dark;
@@ -15,6 +17,7 @@
   --primary: #67e8f9; --primary-foreground: #083344; --secondary: #292524; --secondary-foreground: #f5f5f4;
   --muted: #211e1c; --muted-foreground: #b5afa9; --accent: #12333c; --accent-foreground: #cffafe;
   --destructive: #f87171; --success: #34d399; --notice: #fbbf24; --border: #35302d; --input: #6b645f; --ring: #22d3ee; --chart: #22a6c3;
+  --series-pdf: #22a6c3; --series-enquiry: #e76624; --series-test: #9887ef; --stage-new: #a5e8f5; --stage-contacted: #22a6c3; --stage-closed: #1b6b80;
 }
 @theme inline {
   --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card); --color-card-foreground: var(--card-foreground);
@@ -28,6 +31,10 @@
 @layer base {
   * { border-color: var(--border); }
   html { scroll-padding-top: 6rem; }
+  /* Every size is in rem, so the whole site grows on very large monitors instead of standing small in the middle. */
+  @media (width >= 1900px) and (height >= 880px) { html { font-size: 112.5%; } }
+  @media (width >= 2400px) and (height >= 1150px) { html { font-size: 137.5%; } }
+  @media (width >= 3600px) and (height >= 1700px) { html { font-size: 200%; } }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; line-height: 1.15; letter-spacing: -0.01em; }
   p { text-wrap: pretty; }
@@ -38,26 +45,51 @@
 @utility shell { width: 100%; max-width: 75rem; margin-inline: auto; padding-inline: 1.25rem; @media (width >= 48rem) { padding-inline: 2rem; } }
 @utility section { padding-block: 4.5rem; @media (width >= 64rem) { padding-block: 7rem; } }
 
+/* The internet scene: on large screens the drawing stands beside its steps. It is on the right, so the floating home button never covers a step. */
+.journey-grid { display: grid; gap: 2.5rem; grid-template-areas: "head" "art" "steps" "link"; }
+.journey-grid svg text { font-family: inherit; }
+/* Held upright (phones and tablets), the drawing stays under the menu bar while its steps scroll past below it. */
+@media (width < 64rem) and (orientation: portrait) {
+  .journey-grid { display: flex; flex-direction: column; }
+  .journey-grid > [data-art] { position: sticky; top: 4rem; z-index: 10; }
+  .journey-grid > [data-art] svg { max-height: 60svh; }
+  .journey-grid > [data-steps] > li:not(:last-child) { padding-bottom: 5rem; }
+}
+@media (width < 40rem) { .journey-grid svg text { font-size: 20px; } }
+@media (width >= 64rem) { .journey-grid { --art: 56%; gap: 1.75rem 2.5rem; align-items: center; grid-template: "head head" auto "steps art" auto / minmax(0, 1fr) var(--art); } .journey-grid > :first-child { padding-right: 18rem; } .journey-grid > [data-steps] { height: 100%; } .journey-grid > a { grid-area: head; justify-self: end; } }
+@media (width >= 80rem) and (height >= 50rem) { .journey-grid h3 { font-size: 1.375rem; } .journey-grid [data-steps] p { font-size: 1.125rem; } }
+
 @media (prefers-reduced-motion: no-preference) {
-  [data-state="open"][data-slot="dialog-content"] { animation: rise 0.2s ease-out; }
-  [data-state="open"][data-slot="dialog-overlay"] { animation: fade 0.2s ease-out; }
+  [data-state="open"][data-slot="dialog-content"] { animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-state="open"][data-slot="dialog-overlay"] { animation: fade 0.3s ease-out; }
   /* Dialogs are centred with "translate", so the start has to keep that and add only a small drop. */
   @keyframes rise { from { opacity: 0; translate: -50% calc(-50% + 12px); } }
   @keyframes fade { from { opacity: 0; } }
 
-  /* The internet scene stays in view while the visitor scrolls through 1600px. */
+  /* The internet scene stays in view while the visitor scrolls through 2400px. */
   @media (min-width: 1024px) and (min-height: 600px) {
     /* Real content, not padding: a sticky element never moves into its parent's padding. */
-    .journey::after { content: ""; display: block; height: 1600px; }
-    .journey > [data-scene] { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 6rem 2.5rem; }
-    .journey > [data-scene] > div { width: 100%; }
+    .journey::after { content: ""; display: block; height: 2400px; }
+    .journey > [data-scene] { position: sticky; top: 0; min-height: 100svh; display: grid; align-content: center; padding-block: 5.75rem 1.25rem; }
+    /* The drawing is as wide as the height that is left allows. */
+    .journey-grid { --art: min(56%, (100svh - 14.5rem) * 1.266); }
+    @media (max-height: 699px) { .journey-grid { --art: min(56%, (100svh - 11.75rem) * 1.266); row-gap: 1.25rem; } .journey-grid h2 + p { display: none; } }
   }
 
   /* Entrances for what is on screen first. In CSS they start with the first paint, so nothing shows, vanishes and shows again. */
-  .enter { animation: enter 0.45s calc(var(--at, 0) * 60ms) ease-out backwards; }
-  .enter-side { animation: enter-side 0.3s ease-out; }
+  .enter { animation: enter 0.7s calc(var(--at, 0) * 90ms) cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .enter-side { animation: enter-side 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
   .draw-line { stroke-dasharray: 1; animation: draw-line 1.6s ease-in-out backwards; }
+  .soft-in { animation: fade 1.2s ease-out; }
   .pop-node { transform-box: fill-box; transform-origin: center; animation: pop-node 0.4s calc(0.4s + var(--at, 0) * 0.3s) cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+  .chart-wipe { animation: chart-wipe 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+  .chart-grow { transform-origin: left; animation: chart-grow 0.9s calc(var(--at, 0) * 50ms) cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .chart-rise { transform-origin: bottom; animation: chart-rise 0.9s calc(var(--at, 0) * 50ms) cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .chart-turn { animation: chart-turn 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes chart-turn { from { rotate: -180deg; opacity: 0; } }
+  @keyframes chart-wipe { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
+  @keyframes chart-grow { from { transform: scaleX(0); } }
+  @keyframes chart-rise { from { transform: scaleY(0); } }
   @keyframes enter { from { opacity: 0; transform: translateY(14px); } }
   @keyframes enter-side { from { opacity: 0; transform: translateX(18px); } }
   @keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -65,6 +97,9 @@
 }
 /* Set before the first paint when this visitor has already closed the notice. */
 [data-notice-closed] [data-notice-bar] { display: none; }
+/* What stands above the first screen on large screens: the menu bar with its line, and the notice while it is open. */
+:root { --above: calc(4.5rem + 1px); }
+:root:not([data-notice-closed]):has([data-notice-bar]) { --above: calc(8rem + 1px); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

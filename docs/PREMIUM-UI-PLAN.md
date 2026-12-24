@@ -1,6 +1,13 @@
 # Ultra premium UI master plan
 
-**Status:** waiting for approval. Only the certificate dialog (page 7) is already built.
+**Status:** all six phases are built.
+
+**Changed while building:**
+- The certificate downloads as a PNG image, not an SVG.
+- The director has one section on the home page and is not in the first screen.
+- The Free PDFs page lists the chapters without page numbers, because the numbers would be wrong as soon as the file is replaced.
+- Ticks and crosses for answers are drawn with CSS instead of StatusMark, which keeps the pages light.
+- The admin panel keeps its own "Saved" messages, so Sonner was not added.
 **Goal:** every page should feel like a leading education brand, and stay fast on a low-cost Android phone.
 
 ## 1. The idea
@@ -19,7 +26,7 @@
 | 4 | **One practice topic** | Heading and two buttons | The topic's own drawing, a sliding choice of 10 or 20 questions, and one clear Start button | React Bits **RubberSegment** (Motion) |
 | 5 | **Free PDFs** | Drawn cover | The guide's real pages come forward one after another, so visitors see what they will get | React Bits **CardSwap** |
 | 6 | **Notices** | Heading and text | A station departure board that flips to the newest notice and its date | React Bits **SplitFlapText** |
-| 7 | **Verify certificate** | New sample beside the form | The sample tilts and its gold seal catches the light. A scan line crosses it while the number is checked, then the finished dialog opens | React Bits **HoloCard**; GSAP |
+| 7 | **Verify certificate** | New sample beside the form | The sample stays still and lifts a little under the pointer. A scan line crosses it while the number is checked, then the finished dialog opens | GSAP |
 | 8 | **One notice** | Text | A large calendar date beside the title. Calm, because people came to read | shadcn |
 | 9 | **Privacy, Terms** | Text | Clean reading layout with a contents list. No effects | shadcn |
 | 10 | **Page not found** | Text | A lost packet leaves the line, with a way home | GSAP |
@@ -28,11 +35,11 @@
 ## 3. The rest of each page
 
 **Home**
-- **Director:** own section with a large portrait card that tilts and catches light. Still edited in the admin panel. *ProfileCard*
+- **Director:** own section with a large, still portrait. Still edited in the admin panel.
 - **Numbers:** digits roll like a meter. Only facts you confirm. *Counter*
 - **Courses:** a mixed-size grid whose edges glow towards the pointer. *BorderGlow*
 - **How the internet works:** the full drawn scene from the study guide, with the packet travelling through it. *GSAP*
-- **Footer:** a large "New Tech" filled with the course drawings. *MaskedHeading*
+- **Footer:** a large "New Tech" whose N is the network line, with a packet running through it while scrolling.
 
 **Courses:** pick a goal, such as "Work in accounts", and the matching courses slide to the front (*Motion*). Common questions open below (*shadcn Accordion*).
 

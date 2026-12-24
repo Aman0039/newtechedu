@@ -18,7 +18,7 @@ Without a Blob token, everything saved in the admin panel goes to the local `.da
 | `npm run lint`, `npm run typecheck`, `npm test` | Code checks and unit tests |
 | `npm run test:e2e` | Browser tests on a production build, with their own data and login |
 | `npm run admin:password` | Makes a new admin password and its hash |
-| `npm run pdfs` | Rebuilds the study guide from `scripts/build-pdfs.mjs` and `scripts/pdf/` |
+| `npm run pdfs` | Rebuilds the study guide from `scripts/build-pdfs.mjs`, `scripts/pdf/` and `src/features/drawings.mjs` |
 
 The browser tests and `npm run pdfs` need Google Chrome. `npm run pdfs` also needs the internet, for the fonts.
 
@@ -36,14 +36,15 @@ Do these in order. Leave the certificate sheet's settings alone until the last s
    ```
    Delete `key.json` afterwards and never commit it.
 6. **Rate limits.** In Vercel > Firewall, add a rate limit for `POST` requests to `/api/certificate` and `/admin`. The app has its own limits too, but each server instance counts separately.
-7. **Study guide.** The PDF is not in this repo, because visitors get it through the contact form. Upload it in the admin panel under PDFs, or run `npm run pdfs` to make it on your computer.
+7. **Study guide.** The Free PDFs page shows five of its pages from `public/images/guide`. If you change the guide, replace those pictures too. The PDF is not in this repo, because visitors get it through the contact form. Upload it in the admin panel under PDFs, or run `npm run pdfs` to make it on your computer.
 8. **Check a preview.** Test the certificate check, an enquiry, the PDF, and an admin notice.
 9. **Go live.** Then set the Google Sheet's general access to **Restricted**, and check one certificate again.
 
 ## Admin panel
 
-- **Change the password:** run `npm run admin:password`, replace `ADMIN_PASSWORD_HASH`, and redeploy. Changing `SESSION_SECRET` also signs out every device.
-- **Backup:** the link at the bottom of the dashboard downloads all content and contacts. It contains personal details, so keep it private.
+- **Change the password:** sign in and open **Change password**. The new one is kept in private storage as a hash, works straight away, and signs out every other device. `ADMIN_PASSWORD_HASH` stays as it is.
+- **Forgot the password:** run `npm run admin:password`, replace `ADMIN_PASSWORD_HASH`, and redeploy. A new value there always replaces a password that was changed in the panel.
+- **Backup:** the button at the bottom of the dashboard downloads all content and contacts. It contains personal details, so keep it private.
 - **Old contacts:** contacts older than 12 months are marked so that they can be deleted.
 
 ## Where things are

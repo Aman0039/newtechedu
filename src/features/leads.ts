@@ -44,6 +44,8 @@ async function readLeads(ids: string[]) {
 export const getAllLeads = async () => readLeads(await listLeadIds());
 export const getRecentLeads = async (count: number) => readLeads((await listLeadIds()).slice(0, count));
 
+export const getLeadsSince = async (from: number) => readLeads((await listLeadIds()).filter((id) => Number(id.split("_")[1]) >= from));
+
 export async function setLeadStatus(id: string, status: Lead["status"]) {
   const key = keyOf(id);
   const { data } = await readDoc<Lead | null>(key, null);

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
 import { FieldError } from "@/components/site/field";
+import { FormSteps } from "@/components/site/form-steps";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { ActionResult } from "@/lib/schemas";
@@ -39,10 +40,10 @@ export const Status = ({ published }: { published: boolean }) => <span className
 
 export const Empty = ({ title, children }: { title: string; children: ReactNode }) => <div className="rounded-xl border border-dashed border-input px-6 py-14 text-center"><h2 className="text-xl">{title}</h2><p className="mx-auto mt-2 max-w-md text-muted-foreground">{children}</p></div>;
 
-export function Editor({ open, title, description, dirty, onClose, children, wide }: { open: boolean; title: string; description: string; dirty: boolean; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Editor({ open, title, description, dirty, onClose, children }: { open: boolean; title: string; description: string; dirty: boolean; onClose: () => void; children: ReactNode }) {
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value && (!dirty || window.confirm("Close without saving your changes?"))) onClose(); }}>
-      <DialogContent className={cn("max-h-[92dvh] overflow-y-auto rounded-xl p-5 sm:p-8", wide ? "sm:max-w-4xl" : "sm:max-w-2xl")}><DialogTitle className="text-2xl">{title}</DialogTitle><DialogDescription className="text-base">{description}</DialogDescription>{children}</DialogContent>
+      <DialogContent className={"max-h-[92dvh] overflow-y-auto rounded-xl p-5 sm:max-w-2xl sm:p-8"}><DialogTitle className="text-2xl">{title}</DialogTitle><DialogDescription className="text-base">{description}</DialogDescription>{children}</DialogContent>
     </Dialog>
   );
 }
@@ -56,6 +57,37 @@ export function DeleteDialog({ name, pending, onCancel, onDelete }: { name: stri
   );
 }
 
-export function SaveButtons({ pending, status, onSave }: { pending: boolean; status: "draft" | "published"; onSave: (status: "draft" | "published") => void }) {
-  return <div className="flex flex-wrap gap-3 border-t pt-5"><Button disabled={pending} onClick={() => onSave("published")}>{pending && <LoaderCircle className="animate-spin" />}{status === "published" ? "Save changes" : "Publish"}</Button><Button variant="outline" disabled={pending} onClick={() => onSave("draft")}>{status === "published" ? "Move to drafts" : "Save as draft"}</Button></div>;
+function SaveButtons({ pending, status, onSave }: { pending: boolean; status: "draft" | "published"; onSave: (status: "draft" | "published") => void }) {
+  return <><Button disabled={pending} onClick={() => onSave("published")}>{pending && <LoaderCircle className="animate-spin" />}{status === "published" ? "Save changes" : "Publish"}</Button><Button variant="outline" disabled={pending} onClick={() => onSave("draft")}>{status === "published" ? "Move to drafts" : "Save as draft"}</Button></>;
+}
+
+/** A long editor in short steps. Something new is saved at the end; something being edited can be saved from any step. */
+export function EditorSteps({ steps, action, status, saved, onSave }: { steps: { name: string; fields: string[]; body: ReactNode }[]; action: ReturnType<typeof useAdminAction>; status: "draft" | "published"; saved: boolean; onSave: (status: "draft" | "published") => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  const [moved, setMoved] = useState(false);
+  const [errors, setErrors] = useState(action.errors);
+  if (errors !== action.errors) { // Open the step that has the first mistake.
+    setErrors(action.errors);
+    const wrong = steps.findIndex(({ fields }) => fields.some((field) => action.errors[field]));
+    if (wrong >= 0 && wrong !== step) { setStep(wrong); setMoved(true); }
+  }
+  useEffect(() => {
+    const part = moved && root.current!.querySelector(`[data-step="${step}"]`);
+    if (part) (part.querySelector<HTMLElement>("[aria-invalid=true]") ?? part.querySelector<HTMLElement>("input:checked, input:not(:disabled), textarea, select:not(:disabled)"))?.focus();
+  }, [step, moved]);
+  const go = (next: number) => { setMoved(true); setStep(next); };
+  const last = step === steps.length - 1;
+  return (
+    <div ref={root}>
+      <FormSteps names={steps.map(({ name }) => name)} step={step} onPick={go} className="mb-5" />
+      {steps.map(({ name, body }, index) => <div key={name} data-step={index} hidden={index !== step} className={cn(index === step && "grid gap-5", index === step && moved && "enter-side")}>{body}</div>)}
+      <div className="mt-5"><Saved message="" error={action.error} /></div>
+      <div className="flex flex-wrap gap-3 border-t pt-5">
+        {step > 0 && <Button variant="outline" disabled={action.pending} onClick={() => go(step - 1)}><ArrowLeft />Back</Button>}
+        {!last && <Button variant={saved ? "outline" : "default"} disabled={action.pending} onClick={() => go(step + 1)}>Next<ArrowRight /></Button>}
+        {(last || saved) && <SaveButtons pending={action.pending} status={status} onSave={onSave} />}
+      </div>
+    </div>
+  );
 }
