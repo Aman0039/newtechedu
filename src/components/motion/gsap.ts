@@ -7,5 +7,5 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, MotionPathPlugin);
 
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
+export { MOTION_OK } from "./ok";
 export { gsap, ScrollTrigger, useGSAP };

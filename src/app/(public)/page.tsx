@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
@@ -15,7 +16,10 @@ import { getProfile, getPublicQuestions, getPublicResources } from "@/features/c
 import { courses } from "@/features/courses";
 import { journeyArt } from "@/features/drawings.mjs";
 import { site } from "@/features/site";
+import { JsonLd, organization } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const numbers = [
   { value: 500, suffix: "+", label: "students trained" },
@@ -31,10 +35,9 @@ export default async function HomePage() {
   const [profile, questions, resources] = await Promise.all([getProfile(), getPublicQuestions("internet-networking"), getPublicResources()]);
   const question = questions.find((item) => item.id === "in-04") ?? questions[0];
   const guide = resources.find((item) => item.contents?.length) ?? resources[0];
-  const schema = { "@context": "https://schema.org", "@type": "EducationalOrganization", name: site.fullName, description: site.description, url: site.url, email: site.email, telephone: site.phones[0], address: { "@type": "PostalAddress", streetAddress: site.address[0], addressLocality: "Daudnagar", addressRegion: "Bihar", postalCode: "824143", addressCountry: "IN" }, sameAs: [site.instagram] };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+      <JsonLd items={[organization, { "@type": "WebSite", name: site.name, alternateName: site.fullName, url: site.url, publisher: { "@id": organization["@id"] } }]} />
       <Hero />
 
       <section aria-label="New Tech in numbers" className="border-b bg-card">

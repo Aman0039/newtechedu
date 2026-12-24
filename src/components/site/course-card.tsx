@@ -6,6 +6,7 @@ import type { Course } from "@/features/courses";
 import { courseArt } from "@/features/drawings.mjs";
 import { cn } from "@/lib/utils";
 import { Drawing } from "./drawing";
+import { LazyDrawing } from "./lazy-drawing";
 
 const glow = ["#22d3ee", "#0891b2", "#fbbf24"];
 /** Drawings below the screen are not worked out until the visitor comes near. The fixed shape keeps their place. */
@@ -22,7 +23,8 @@ export function CourseCard({ course, brief = false, wide = false }: { course: Co
       <p className={cn("text-muted-foreground", brief ? "mt-3" : "mt-2")}>{course.description}</p>
     </>
   );
-  const link = <Link href={brief ? `/courses#${course.slug}` : "/#enquire"} className="mt-auto inline-block self-start pt-5 font-semibold text-primary underline-offset-4 hover:underline">{brief ? `See what ${course.name} covers` : `Ask about ${course.name}`}</Link>;
+  const page = `/courses/${course.slug}`, words = "inline-block font-semibold text-primary underline-offset-4 hover:underline";
+  const link = <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 self-start pt-5"><Link href={page} className={words}>{brief ? `See what ${course.name} covers` : `${course.name} course details`}</Link>{!brief && <Link href={`${page}#enquire`} className={words}>Ask about {course.name}</Link>}</div>;
   return (
     <BorderGlow backgroundColor="#ffffff" borderRadius={20} glowRadius={28} glowIntensity={0.5} glowColor="190 85 42" fillOpacity={0.12} colors={glow} className="h-full rounded-xl">
       {brief ? (
@@ -33,7 +35,7 @@ export function CourseCard({ course, brief = false, wide = false }: { course: Co
       ) : (
         // Picture beside the facts from 640px, so one whole course fits on a small laptop screen.
         <div className="flex h-full flex-col overflow-hidden rounded-[19px]">
-          <div className="sm:grid sm:grid-cols-[42%_1fr]"><div className="relative" style={backdrop}><Drawing svg={svg} className={cn(waits, "sm:absolute sm:inset-0 sm:aspect-auto sm:[&>svg]:h-full")} /></div><div className="p-5">{about}</div></div>
+          <div className="sm:grid sm:grid-cols-[42%_1fr]"><div className="relative" style={backdrop}><LazyDrawing slug={course.slug} className={cn("aspect-[380/214]", "sm:absolute sm:inset-0 sm:aspect-auto sm:[&>svg]:h-full")} /></div><div className="p-5">{about}</div></div>
           <div className="flex flex-1 flex-col border-t p-5">
             <ul className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">{course.topics.map((topic) => <li key={topic} className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-success" aria-hidden="true" />{topic}</li>)}</ul>
             <p className="mt-4 text-muted-foreground"><strong className="text-foreground">Where it can lead: </strong>{course.career}</p>

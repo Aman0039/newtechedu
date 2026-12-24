@@ -205,6 +205,7 @@ test("a contact arrives, is counted, updated, exported and deleted", async ({ pa
 });
 
 test("admin screens are accessible on phone and desktop, light and dark", async ({ page }) => {
+  test.slow(); // 26 full accessibility scans.
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["Dark mode", "Light mode"]) {
     await page.setViewportSize({ width: 1366, height: 850 });

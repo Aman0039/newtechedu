@@ -8,6 +8,7 @@ import { NoticeBoard } from "@/components/site/notice-board";
 import { PageHeader } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
 import { getPublicNotices } from "@/features/content";
+import { JsonLd, trail } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "Notices", description: "Batch dates, holidays, exam news and announcements from New Tech, Daudnagar.", alternates: { canonical: "/notices" } };
 
@@ -17,6 +18,7 @@ export default async function NoticesPage() {
   const newest = notices.toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))[0];
   return (
     <>
+      <JsonLd items={[trail(["Notices", "/notices"])]} />
       <PageHeader title="Notices" visual={<NoticeBoard notice={newest} />}><p>Batch dates, holidays and exam news from the centre.</p></PageHeader>
       <div className="shell py-12 lg:py-20">{notices.length ? <Reveal className="divide-y">{notices.map((notice) => (
         <article key={notice.id}>

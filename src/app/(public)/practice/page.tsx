@@ -9,6 +9,7 @@ import { getPublicQuestions } from "@/features/content";
 import { topics } from "@/features/topics";
 import type { Question } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { JsonLd, trail } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "Free computer MCQ practice test", description: "Practise computer basics, MS Office, networking, full forms, Tally and GST questions with answers and explanations. Free, no sign-up.", alternates: { canonical: "/practice" } };
 
@@ -21,6 +22,7 @@ export default async function PracticePage() {
   const deck = [0, 1, 2].flatMap((turn) => list.flatMap((topic) => topic.questions.filter(fitsCard).slice(turn, turn + 1).map(({ id, text, options, answer, explanation }) => ({ id, text, options, answer, explanation, topic: topic.title })))).slice(0, 6);
   return (
     <>
+      <JsonLd items={[trail(["Practice", "/practice"])]} />
       <PageHeader title="Practise for your computer exam" visual={deck.length ? <QuestionDeck questions={deck} /> : <TopicArt slug="full-forms" className="rounded-2xl" />}>
         <p>Every answer comes with a short reason. It is free and needs no sign-up.</p>
         <Button asChild size="lg" className={cn("mt-6 w-full sm:w-auto", onDark.primary)}><a href="#topics">Choose a topic<ArrowDown /></a></Button>

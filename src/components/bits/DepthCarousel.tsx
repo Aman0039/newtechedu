@@ -11,7 +11,6 @@ import {
   type ReactNode,
   type Ref
 } from 'react';
-import gsap from 'gsap';
 
 /*
  * React Bits "DepthCarousel", adapted for New Tech. Every distance is a share of the card's width, and that width
@@ -41,7 +40,6 @@ export interface DepthCarouselProps {
   visibleCards?: number;
   falloff?: number;
   duration?: number;
-  ease?: string;
   className?: string;
 }
 
@@ -69,7 +67,6 @@ const DepthCarousel = ({
   visibleCards = 3,
   falloff = 0.16,
   duration = 700,
-  ease = 'power3.out',
   className = ''
 }: DepthCarouselProps) => {
   const count = items.length;
@@ -77,7 +74,7 @@ const DepthCarousel = ({
   const shadeRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const posRef = useRef(0);
   const focusRef = useRef(0);
-  const tweenRef = useRef<gsap.core.Tween | null>(null);
+  const frameRef = useRef(0);
   const dragRef = useRef<DragState | null>(null);
   const movedRef = useRef(false);
   const [active, setActive] = useState(0);
@@ -97,7 +94,8 @@ const DepthCarousel = ({
       transform: `translate3d(${far(d < 0 ? d * EXIT : d * spread)}, ${far(-back * rise)}, ${far(-back * depth)}) rotateY(${(clamp(d, 0, 1) * tilt).toFixed(3)}deg) rotateZ(${(Math.min(0, d) * 5).toFixed(3)}deg)`,
       opacity: opacity.toFixed(3),
       zIndex: String(Math.round(100 - d * 10)),
-      visibility: opacity > 0 ? 'visible' : 'hidden'
+      visibility: opacity > 0 ? 'visible' : 'hidden',
+      contentVisibility: opacity > 0 ? 'visible' : 'hidden' // The browser leaves out the drawings nobody can see.
     } satisfies CSSProperties;
   };
   const shadeOf = (d: number) => clamp(d * falloff, 0, 0.8).toFixed(3);
@@ -114,11 +112,16 @@ const DepthCarousel = ({
   const setFocus = (raw: number) => {
     const index = wrap(raw, count);
     const target = posRef.current + stepsBack(index, posRef.current);
-    tweenRef.current?.kill();
+    cancelAnimationFrame(frameRef.current);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) layout(index);
     else {
-      const proxy = { p: posRef.current };
-      tweenRef.current = gsap.to(proxy, { p: target, duration: duration / 1000, ease, onUpdate: () => layout(proxy.p), onComplete: () => layout(index) });
+      const from = posRef.current, began = performance.now();
+      const move = (now: number) => {
+        const part = clamp((now - began) / duration, 0, 1);
+        layout(part === 1 ? index : from + (target - from) * (1 - (1 - part) ** 4));
+        if (part < 1) frameRef.current = requestAnimationFrame(move);
+      };
+      frameRef.current = requestAnimationFrame(move);
     }
     if (index === focusRef.current) return;
     focusRef.current = index;
@@ -128,11 +131,11 @@ const DepthCarousel = ({
   const navigateBy = (by: number) => setFocus(focusRef.current + by);
 
   useImperativeHandle(handle, () => ({ step: navigateBy }));
-  useEffect(() => () => void tweenRef.current?.kill(), []);
+  useEffect(() => () => cancelAnimationFrame(frameRef.current), []);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || count < 2) return;
-    tweenRef.current?.kill();
+    cancelAnimationFrame(frameRef.current);
     movedRef.current = false;
     const step = Math.max((cardRefs.current[0]?.offsetWidth ?? 300) * EXIT, 40);
     dragRef.current = { x: e.clientX, y: e.clientY, start: posRef.current, step, lastX: e.clientX, lastT: performance.now(), v: 0 };

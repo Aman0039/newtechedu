@@ -27,7 +27,7 @@ async function emailCopy(form: FormData, phone: string) {
 const arrive = (message: HTMLElement | null) => { message?.focus({ preventScroll: true }); message?.scrollIntoView({ block: "center" }); };
 
 /** Two short steps: who is asking, then which course. */
-export function EnquiryForm() {
+export function EnquiryForm({ course }: { /** Already chosen, on that course's own page. */ course?: string }) {
   const { form, step, errors, setErrors, go, fail, part } = useFormSteps();
   const [pending, start] = useTransition();
   const [sent, setSent] = useState(false);
@@ -59,7 +59,7 @@ export function EnquiryForm() {
         <TextField id="enquiry-phone" name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" error={errors.phone} />
         <div className="sm:col-span-2"><TextField id="enquiry-email" name="email" label="Email (optional)" type="email" autoComplete="email" error={errors.email} /></div>
       </div>
-      <div {...part(1, "block")}><CourseChoice id="enquiry-course" error={errors.course} /></div>
+      <div {...part(1, "block")}><CourseChoice id="enquiry-course" chosen={course} error={errors.course} /></div>
       <Honeypot />
       <div className="mt-6 flex gap-3">
         {step > 0 && <Button type="button" variant="outline" size="lg" className="px-4 sm:px-6" disabled={pending} onClick={() => { setError(""); go(0); }}><ArrowLeft />Back</Button>}

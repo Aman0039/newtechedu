@@ -10,7 +10,7 @@ export function CertificateSample({ checking, scan }: { checking: boolean; /** T
   return (
     <figure>
       <div className="relative aspect-[1120/792] rounded-lg shadow-2xl shadow-black/40 transition-transform duration-700 ease-out motion-safe:hover:-translate-y-1">
-        <Image unoptimized loading="eager" src="/certificate-sample.svg" alt="Sample of a New Tech digital certificate with the student’s name, course, certificate number and issue date" width={1120} height={792} className="size-full rounded-lg" />
+        <Image unoptimized preload fetchPriority="high" src="/certificate-sample.svg" alt="Sample of a New Tech digital certificate with the student’s name, course, certificate number and issue date" width={1120} height={792} className="size-full rounded-lg" />
         <span aria-hidden="true" className="absolute inset-0 rounded-lg border border-white/18" />
         {scan && <ScanLine running={checking} />}
       </div>

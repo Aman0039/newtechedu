@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CertificateCheck } from "@/components/site/certificate-check";
 import { site, telLink } from "@/features/site";
+import { JsonLd, trail } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "Verify a certificate", description: "Check that a New Tech computer certificate is genuine by entering its certificate number.", alternates: { canonical: "/verify-certificate" } };
 
@@ -12,6 +13,7 @@ const facts = [
 export default function VerifyPage() {
   return (
     <>
+      <JsonLd items={[trail(["Verify certificate", "/verify-certificate"])]} />
       <CertificateCheck />
       <section aria-labelledby="about-check" className="shell py-14 lg:py-20">
         <h2 id="about-check" className="text-3xl sm:text-4xl">What the check shows</h2>

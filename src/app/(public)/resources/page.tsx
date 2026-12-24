@@ -6,6 +6,7 @@ import { GUIDE_ID } from "@/components/site/guide-cover";
 import { PdfLibrary } from "@/components/site/pdf-library";
 import { Button } from "@/components/ui/button";
 import { getPublicResources } from "@/features/content";
+import { JsonLd, trail } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "Free computer study guide PDF for beginners", description: "Download one beginner-friendly PDF on how the internet works, networking, full forms and important computer questions.", alternates: { canonical: "/resources" } };
 
@@ -20,6 +21,7 @@ export default async function ResourcesPage() {
   const featured = items.find((item) => item.id === GUIDE_ID && item.contents?.length) ?? items.find((item) => item.contents?.length);
   return (
     <PdfLibrary items={items} featured={featured}>
+      <JsonLd items={[trail(["Free PDFs", "/resources"])]} />
       {items.length > 0 && (
         <section className="shell grid gap-10 py-14 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:py-24">
           <div>

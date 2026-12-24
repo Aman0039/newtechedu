@@ -106,3 +106,18 @@
 
 /* A slim scrollbar that does not cut into a dialog's rounded corners. */
 [data-slot="dialog-content"], [data-slot="dialog-content"] * { scrollbar-width: thin; }
+
+/* The letter tiles of the notice board. Each one is a still letter with two flaps on top: the upper one falls, then the lower one lands. */
+@layer components {
+  .flaps { display: grid; width: max-content; font-family: var(--font-display); font-weight: 700; line-height: 1; user-select: none; }
+  .flaps > span { position: relative; height: 1.08em; overflow: hidden; border-radius: 4px; background: linear-gradient(#645f5c, #3d3835 48%, #37322f 52%, #3d3835); }
+  .flaps > span::after { content: ""; position: absolute; inset: calc(50% - 0.5px) 0 auto; height: 1px; background: #0c0a09; }
+  .flaps b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8em; font-weight: inherit; }
+  .flaps i { position: absolute; inset: 0 0 50%; overflow: hidden; font-style: normal; background: linear-gradient(#645f5c, #3d3835); transform-origin: bottom; backface-visibility: hidden; opacity: 0; animation: flap-fall 0.2s var(--turn) ease-in; }
+  .flaps i + i { inset: 50% 0 0; background: #37322f; transform-origin: top; animation: flap-land 0.2s calc(var(--turn) + 0.2s) ease-out; }
+  .flaps i b { inset: 0 0 -100%; }
+  .flaps i + i b { inset: -100% 0 0; }
+  @keyframes flap-fall { from { opacity: 1; transform: perspective(6em) rotateX(0); } to { opacity: 1; transform: perspective(6em) rotateX(-90deg); } }
+  @keyframes flap-land { from { opacity: 1; transform: perspective(6em) rotateX(90deg); } to { opacity: 1; transform: perspective(6em) rotateX(0); } }
+  @media (prefers-reduced-motion: reduce) { .flaps i { animation: none; } }
+}

@@ -6,7 +6,9 @@ import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { DrawnMark } from "./drawn-mark";
 
-const features = () => import("motion/react").then((motion) => motion.domMax);
+/** The sliding of the cards is fetched at the first sign of a visitor, so it never holds up the page itself. */
+const signs = ["pointermove", "pointerdown", "keydown", "scroll"];
+const features = () => new Promise<void>((start) => signs.forEach((sign) => window.addEventListener(sign, () => start(), { once: true, passive: true }))).then(() => import("motion/react")).then((motion) => motion.domMax);
 const onHash = (update: () => void) => { window.addEventListener("hashchange", update); return () => window.removeEventListener("hashchange", update); };
 
 /** Choosing a goal slides its courses to the front. The rest stay below, so nothing is ever hidden. */

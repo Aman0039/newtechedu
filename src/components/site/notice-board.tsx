@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import SplitFlapText from "@/components/bits/SplitFlapText";
 import { cn, formatDate } from "@/lib/utils";
 
 const GAP = 3;
@@ -18,12 +17,12 @@ function wrap(text: string, columns: number) {
   return rows;
 }
 
+/** Every tile shows its letter from the start and turns over once. Styles only, no script: a full board has a hundred tiles, too many for a small phone to redraw. */
 function Tiles({ rows, columns, color = "#ffffff" }: { rows: string[]; columns: number; color?: string }) {
   return (
-    <SplitFlapText aria-hidden="true" turn columns={columns} padTo={rows.length * columns} text={rows.map((row) => row.padEnd(columns)).join("")}
-      charset="alpha" flipsPerChar={1} flipDuration={0.18} stagger={0.042} depth={0.55} gap={GAP} tileRadius={4} tileColor="#3d3835" textColor={color}
-      fontSize={`calc((100cqw - ${(columns - 1) * GAP}px) / ${(columns * TILE).toFixed(2)})`}
-      style={{ fontFamily: "var(--font-display)", fontWeight: 700, letterSpacing: 0, "--split-flap-char": "0.8em" } as CSSProperties} />
+    <div aria-hidden="true" className="flaps" style={{ gap: GAP, color, gridTemplateColumns: `repeat(${columns}, ${TILE}em)`, fontSize: `calc((100cqw - ${(columns - 1) * GAP}px) / ${(columns * TILE).toFixed(2)})` }}>
+      {rows.flatMap((row, line) => [...row.padEnd(columns)].map((letter, column) => <span key={`${line}-${column}`} style={{ "--turn": `${500 + (line + column) * 42}ms` } as CSSProperties}>{letter !== " " && <><b>{letter}</b><i><b>{letter}</b></i><i><b>{letter}</b></i></>}</span>))}
+    </div>
   );
 }
 

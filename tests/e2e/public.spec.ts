@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 
-const pages = ["/", "/courses", "/practice", "/practice/full-forms", "/resources", "/notices", "/notices/free-computer-study-guide", "/verify-certificate", "/privacy", "/terms", "/admin"];
+const pages = ["/", "/courses", "/courses/dca", "/courses/tally-gst", "/practice", "/practice/full-forms", "/resources", "/notices", "/notices/free-computer-study-guide", "/verify-certificate", "/privacy", "/terms", "/admin"];
 
 for (const path of pages) {
   test(`${path} is sound on phone and desktop`, async ({ page }) => {
@@ -34,6 +34,22 @@ test("search and sharing basics", async ({ page, request }) => {
   await page.goto("/");
   const image = await page.locator("meta[property='og:image']").getAttribute("content");
   expect((await request.get(new URL(image!).pathname)).headers()["content-type"]).toBe("image/png");
+  // Every page Google is told about has its own title, description, address and sharing picture, and readable facts.
+  const listed = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>([^<]+)/g)].map((match) => new URL(match[1]!).pathname);
+  expect(listed).toContain("/courses/adca-plus");
+  const seen = { titles: new Set<string>(), descriptions: new Set<string>() };
+  for (const path of listed) {
+    const html = await (await request.get(path)).text(), find = (pattern: RegExp) => pattern.exec(html)?.[1] ?? "";
+    const title = find(/<title>([^<]+)/), description = find(/name="description" content="([^"]+)/);
+    expect(seen.titles.has(title), `${path} title`).toBe(false); expect(seen.descriptions.has(description), `${path} description`).toBe(false);
+    seen.titles.add(title); seen.descriptions.add(description);
+    expect(description.length, `${path} description length`).toBeGreaterThan(50); expect(description.length, `${path} description length`).toBeLessThan(175);
+    expect(new URL(find(/rel="canonical" href="([^"]+)/)).pathname, path).toBe(path);
+    const picture = await request.get(new URL(find(/property="og:image" content="([^"]+)/)).pathname);
+    expect(picture.headers()["content-type"], `${path} picture`).toBe("image/png");
+    for (const [, facts] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) expect(JSON.parse(facts!)["@context"]).toBe("https://schema.org");
+  }
+  for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/icons/192.png", "/icons/512.png", "/manifest.webmanifest"]) expect((await request.get(path)).status(), path).toBe(200);
   const missing = await request.get("/no-such-page");
   expect(missing.status()).toBe(404);
   expect(missing.headers()["x-frame-options"]).toBe("DENY");
@@ -325,4 +341,25 @@ test("the phone keyboard never covers the field being filled in", async ({ page 
     await keyboard(0);
     if (height > 480) await expect(dialog).not.toHaveAttribute("data-tight");
   }
+});
+
+test("a course page explains the course and its form already has it chosen", async ({ page }) => {
+  await page.goto("/courses");
+  await page.getByRole("link", { name: "Ask about Typing" }).click();
+  await expect(page).toHaveURL("/courses/typing#enquire");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Typing course in Daudnagar");
+  const form = page.locator("#enquire");
+  await expect(form).toBeInViewport();
+  await form.getByLabel("Full name").fill("Test Visitor"); await form.getByLabel("Mobile number").fill("9000022222");
+  await form.getByRole("button", { name: "Continue" }).click();
+  await expect(form.getByRole("radio", { name: /^Typing/ })).toBeChecked();
+  expect((await page.goto("/courses/no-such-course"))!.status()).toBe(404);
+});
+
+test("practice pages show sample questions as text, with answers to open", async ({ page }) => {
+  await page.goto("/practice/ms-office");
+  const first = page.getByText("Show the answer").first();
+  await first.click();
+  await expect(page.locator("details[open] strong").first()).toHaveText(/^[A-D]\. ./);
+  expect(await page.getByText("Show the answer").count()).toBe(6);
 });

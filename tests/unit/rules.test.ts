@@ -5,6 +5,8 @@ import notices from "@content/seed/notices.json";
 import { buildReport, eventKey, monthsBetween, parseEventKey, type ActivityEvent } from "@/features/analytics";
 import { cleanNumber, formatIssueDate, maskName, pickCertificate } from "@/features/certificates";
 import { drill, type Person } from "@/features/drill";
+import { courses, goals } from "@/features/courses";
+import { topicNotes } from "@/features/course-topics";
 import { topicSlugs } from "@/features/topics";
 import { condense, niceMax, smoothLine } from "@/lib/chart";
 import { enquirySchema, phoneSchema, questionInput } from "@/lib/schemas";
@@ -93,4 +95,10 @@ test("choosing part of a chart finds exactly what is behind it", () => {
   expect(look({ type: "test", band: 0 })).toEqual(["", 0, 0, 0, 0]);
   expect(look({ course: "DCA" })).toEqual(["a", 0, 0, 0, 0]);
   expect(look({ status: "closed" })).toEqual(["b", 0, 0, 0, 0]);
+});
+
+test("every course page has all its words", () => {
+  for (const course of courses) for (const topic of course.topics) expect(topicNotes[topic], `${course.name}: ${topic}`).toBeTruthy();
+  for (const goal of goals) for (const name of goal.courses) expect(courses.some((course) => course.name === name), name).toBe(true);
+  expect(new Set(courses.map((course) => course.slug)).size).toBe(courses.length);
 });

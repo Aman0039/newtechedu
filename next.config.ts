@@ -14,9 +14,12 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },
-  images: { localPatterns: [{ pathname: "/images/**", search: "" }, { pathname: "/media/**", search: "" }, { pathname: "/certificate-sample.svg", search: "" }] },
+  images: { minimumCacheTTL: 604_800, localPatterns: [{ pathname: "/images/**", search: "" }, { pathname: "/media/**", search: "" }, { pathname: "/certificate-sample.svg", search: "" }] },
   outputFileTracingIncludes: { "/api/**": ["./content/pdfs/*.pdf"] },
-  headers: async () => [{
+  headers: async () => [
+  // Pictures keep their address when they change, so browsers may keep them for a week and not longer.
+  ...["/images/:path*", "/art/:path*", "/certificate-sample.svg"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] })),
+  {
     source: "/:path*",
     headers: [
       { key: "Content-Security-Policy", value: csp },

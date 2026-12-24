@@ -1,16 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import RubberSegment from "@/components/bits/RubberSegment";
-import { Confetti } from "@/components/motion/confetti";
 import { Button } from "@/components/ui/button";
 import type { Question } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { AnswerSheet } from "./answer-sheet";
 import { onDark, PageHeader } from "./page-header";
 import { QuestionCard } from "./question-card";
+
+const Confetti = dynamic(() => import("@/components/motion/confetti").then((module) => module.Confetti), { ssr: false });
 
 interface State { ids: string[]; answers: number[]; index: number }
 type Action = { type: "start"; ids: string[] } | { type: "answer"; option: number } | { type: "next" } | { type: "load"; state: State } | { type: "leave" };
@@ -34,7 +36,7 @@ function shuffled<T>(items: T[]) {
 
 const back = "inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline";
 
-export function Quiz({ topic, questions, others, art }: { topic: { slug: string; title: string; description: string }; questions: Question[]; others: { slug: string; title: string }[]; art: ReactNode }) {
+export function Quiz({ topic, questions, others, art, samples }: { topic: { slug: string; title: string; description: string }; questions: Question[]; others: { slug: string; title: string }[]; art: ReactNode; samples?: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, empty);
   const sizes = [...new Set([10, 20].map((size) => Math.min(size, questions.length)))];
   const [size, setSize] = useState(sizes[0]!);
@@ -150,6 +152,7 @@ export function Quiz({ topic, questions, others, art }: { topic: { slug: string;
             <li>If the page reloads, your test carries on from the same question.</li>
             <li className="hidden sm:block">On a keyboard, press 1 to 4 to answer and Enter to continue.</li>
           </ul>
+          {samples}
           {more}
         </div>
       </div>

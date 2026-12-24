@@ -81,6 +81,7 @@ test("each step lights up as the message arrives, not before", async ({ page }) 
 test("on a phone the steps light up while scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.mouse.wheel(0, 60); // The movement loads on the first scroll.
   const lit = page.locator("[data-steps] .border-signal");
   await expect(lit).toHaveCount(1);
   // One hard flick to the last step. The message still walks there, with the drawing in view.

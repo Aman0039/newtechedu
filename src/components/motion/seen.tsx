@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { MOTION_OK } from "./gsap";
+import { MOTION_OK } from "./ok";
 
 /** Marks its content when the visitor first sees it, so a CSS animation can play at its own speed however fast they scroll. data-seen is "wait", then "now". */
 export function Seen({ children, className }: { children: ReactNode; className?: string }) {

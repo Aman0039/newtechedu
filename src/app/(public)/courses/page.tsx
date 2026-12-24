@@ -5,19 +5,22 @@ import { CourseCard } from "@/components/site/course-card";
 import { CourseDeck } from "@/components/site/course-deck";
 import { CourseFinder } from "@/components/site/course-finder";
 import { Drawing } from "@/components/site/drawing";
+import { LazyDrawing } from "@/components/site/lazy-drawing";
 import { PageHeader } from "@/components/site/page-header";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { courses, goals } from "@/features/courses";
 import { courseArt, pathOrder } from "@/features/drawings.mjs";
 import { site, telLink } from "@/features/site";
+import { JsonLd, provider, trail } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Computer courses: ADCA, DCA, Tally, GST, DTP, CCC", description: "Compare computer courses at New Tech, Daudnagar: length, topics and where each one can lead.", alternates: { canonical: "/courses" } };
+export const metadata: Metadata = { title: "Computer courses in Daudnagar: ADCA, DCA, Tally, CCC", description: "Compare 8 computer courses at New Tech, Daudnagar, Bihar: ADCA+, DCA, Tally, GST, DTP, CCC, MS Office and typing. See the length, topics and where each can lead.", alternates: { canonical: "/courses" } };
 
 const list = new Intl.ListFormat("en-IN");
 const lengths = [...new Set(courses.map((course) => course.duration))].map((duration) => ({ duration, names: courses.filter((course) => course.duration === duration).map((course) => course.name) }));
 /** From the first day on a computer onwards. */
-const deck = [...courses].sort((a, b) => pathOrder.indexOf(a.name) - pathOrder.indexOf(b.name)).map(({ name, slug, duration, short }) => ({ name, slug, duration, short, art: <Drawing svg={courseArt(name)} /> }));
+// Four cards of the deck can be seen at the start. The drawings of the others follow.
+const deck = [...courses].sort((a, b) => pathOrder.indexOf(a.name) - pathOrder.indexOf(b.name)).map(({ name, slug, duration, short }, index) => ({ name, slug, duration, short, art: index < 4 ? <Drawing svg={courseArt(name)} /> : <LazyDrawing slug={slug} className="aspect-[380/214]" /> }));
 const Phone = () => <a href={telLink(site.phones[0]!)} className="whitespace-nowrap font-semibold text-primary underline underline-offset-4">{site.phones[0]}</a>;
 const To = ({ href, children }: { href: string; children: ReactNode }) => <Link href={href} className="font-semibold text-primary underline underline-offset-4">{children}</Link>;
 
@@ -33,6 +36,7 @@ const questions: { ask: string; answer: ReactNode }[] = [
 export default function CoursesPage() {
   return (
     <>
+      <JsonLd items={[trail(["Courses", "/courses"]), { "@type": "ItemList", itemListElement: courses.map((course, index) => ({ "@type": "ListItem", position: index + 1, item: { "@type": "Course", name: course.long ? `${course.name} (${course.long})` : course.name, description: course.description, url: `${site.url}/courses/${course.slug}`, provider } })) }]} />
       <PageHeader title="Choose a course that fits your goal" visual={<CourseDeck cards={deck} />}><p>From your first day on a computer to accounts and design work. Morning, afternoon and weekend batches are available.</p></PageHeader>
       <CourseFinder goals={goals} courses={courses.map((course) => ({ name: course.name, slug: course.slug, card: <CourseCard course={course} /> }))} />
       <section aria-labelledby="questions-title" className="border-t bg-card"><div className="shell grid gap-6 py-14 lg:grid-cols-[1fr_1.7fr] lg:gap-16 lg:py-20">
