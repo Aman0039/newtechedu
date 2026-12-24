@@ -1,0 +1,65 @@
+import { expect, test } from "vitest";
+import questions from "@content/seed/questions.json";
+import resources from "@content/seed/resources.json";
+import notices from "@content/seed/notices.json";
+import { buildReport, eventKey, monthsBetween, parseEventKey, type ActivityEvent } from "@/features/analytics";
+import { cleanNumber, formatIssueDate, maskName, pickCertificate } from "@/features/certificates";
+import { topicSlugs } from "@/features/topics";
+import { enquirySchema, phoneSchema, questionInput } from "@/lib/schemas";
+import { slugify } from "@/lib/utils";
+
+test.each(["9876543210", "+919876543210", "919876543210", "09876543210", "98765 43210", "+91 98765-43210"])("accepts the phone number %s", (value) => expect(phoneSchema.parse(value)).toBe("+919876543210"));
+test.each(["", "12345", "1234567890", "98765432101", "+1 415 555 0100", "abcdefghij"])("rejects the phone number '%s'", (value) => expect(phoneSchema.safeParse(value).success).toBe(false));
+test("long and Hindi names are fine, markup is not", () => {
+  const base = { phone: "9876543210", email: "", course: "DCA" };
+  for (const name of ["Venkatanarasimharajuvaripeta Subramaniam", "सतीश पाठक", "Md. O'Neil-Khan"]) expect(enquirySchema.safeParse({ ...base, name }).success).toBe(true);
+  expect(enquirySchema.safeParse({ ...base, name: "<b>x</b>" }).success).toBe(false);
+  expect(enquirySchema.safeParse({ ...base, name: "Asha", course: "Hacking" }).success).toBe(false);
+});
+
+test.each(["A", "1 OR 1=1", "A = A", "12.5", "-12345", "123", "", "1234567890123"])("certificate input '%s' never reaches the sheet", (value) => expect(cleanNumber(value)).toBeNull());
+test("certificate lookup needs an exact match and hides private details", () => {
+  const rows = [["Certificate No", "Reg"], [12345, 9, "Test Student", "Ram Kumar", "DCA", "Date(2024,0,5)", "Secret address"]];
+  expect(pickCertificate(rows, "1234")).toBeNull();
+  const found = pickCertificate(rows, "12345")!;
+  expect(found).toEqual({ number: "12345", name: "Test Student", father: "R•••• K••••", course: "DCA", issued: "05-01-2024" });
+  expect(JSON.stringify(found)).not.toMatch(/address|Kumar/);
+});
+test("issue dates with and without a time", () => {
+  expect(formatIssueDate("Date(2024,11,31,0,0,0)")).toBe("31-12-2024");
+  expect(formatIssueDate("05/01/2024")).toBe("05/01/2024");
+  expect(formatIssueDate(null)).toBe("Not recorded");
+  expect(maskName("  ")).toBe("");
+});
+
+test("activity survives the trip through a file name", () => {
+  const event: ActivityEvent = { type: "test", at: Date.parse("2027-01-05T10:00:00Z"), subject: "ms-office", score: 7, total: 10 };
+  expect(parseEventKey(eventKey(event, "abc"))).toEqual(event);
+  expect(parseEventKey("events/2027-01/rubbish")).toBeNull();
+  expect(monthsBetween(Date.parse("2026-12-31T00:00:00Z"), Date.parse("2027-02-01T00:00:00Z"))).toEqual(["2026-12", "2027-01", "2027-02"]);
+});
+test("dashboard totals match a known set of activity", () => {
+  const now = Date.parse("2027-01-10T12:00:00Z");
+  const at = (value: string) => Date.parse(value);
+  const report = buildReport([
+    { type: "test", at: at("2027-01-10T05:00:00Z"), subject: "ms-office", score: 5, total: 10 },
+    { type: "test", at: at("2027-01-09T05:00:00Z"), subject: "full-forms", score: 9, total: 10 },
+    { type: "pdf", at: at("2027-01-09T20:00:00Z"), subject: "a", score: 0, total: 0 }, // 01:30 on the 10th in India
+    { type: "pdf", at: at("2027-01-01T05:00:00Z"), subject: "a", score: 0, total: 0 }, // the week before
+    { type: "enquiry", at: at("2026-11-01T05:00:00Z"), subject: "site", score: 0, total: 0 }, // too old
+  ], 7, now);
+  expect(report.current).toEqual({ pdf: 1, enquiry: 0, test: 2, averageScore: 70 });
+  expect(report.previous).toEqual({ pdf: 1, enquiry: 0, test: 0, averageScore: null });
+  expect(report.daily).toHaveLength(7);
+  expect(report.daily.at(-1)).toEqual({ day: "2027-01-10", pdf: 1, enquiry: 0, test: 1 });
+  expect(report.topics.map((topic) => topic.slug)).toEqual(["ms-office", "full-forms"]);
+});
+
+test("starter content is valid and complete", () => {
+  for (const question of questions) expect(questionInput.safeParse(question).error, question.id).toBeUndefined();
+  for (const slug of topicSlugs) expect(questions.filter((question) => question.topic === slug)).toHaveLength(20);
+  expect(new Set(questions.map((question) => question.id)).size).toBe(100);
+  expect(new Set(questions.map((question) => question.text)).size).toBe(100);
+  expect(resources).toHaveLength(1);
+  for (const notice of notices) expect(slugify(notice.slug)).toBe(notice.slug);
+});

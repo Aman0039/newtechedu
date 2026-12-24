@@ -1,16 +1,57 @@
-# React + Vite
+# New Tech Computer Education Center website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Next.js website with free MCQ practice, a free study guide, certificate checking and an admin panel at `/admin`. There is no database: content and contacts are files in a private Vercel Blob store.
 
-Currently, two official plugins are available:
+## Run it on your computer
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+npm install
+cp .env.example .env    # then fill in the values
+npm run dev             # http://localhost:3000
+```
 
-## React Compiler
+Without a Blob token, everything saved in the admin panel goes to the local `.data` folder, which is never committed.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Command | What it does |
+|---|---|
+| `npm run build`, `npm start` | Production build, and run it |
+| `npm run lint`, `npm run typecheck`, `npm test` | Code checks and unit tests |
+| `npm run test:e2e` | Browser tests on a production build, with their own data and login |
+| `npm run admin:password` | Makes a new admin password and its hash |
+| `npm run pdfs` | Rebuilds the study guide from `scripts/build-pdfs.mjs` and `scripts/pdf/` |
 
-## Expanding the ESLint configuration
+The browser tests and `npm run pdfs` need Google Chrome. `npm run pdfs` also needs the internet, for the fonts.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Put it online
+
+Do these in order. Leave the certificate sheet's settings alone until the last step, because the old website still uses it.
+
+1. **Vercel plan.** Vercel's free Hobby plan is for non-commercial use only. Use Pro for the live site.
+2. **Framework.** In Vercel > Settings > Build and Deployment, set the framework to **Next.js** and clear any old output folder setting.
+3. **Storage.** In Vercel > Storage, create a **private** Blob store and connect it to the project. Check that `BLOB_READ_WRITE_TOKEN` appears in the environment variables: PDF uploads need it.
+4. **Environment variables.** Add every name from `.env.example`. Use a different `SESSION_SECRET` from the one on your computer.
+5. **Service account for certificates.** In Google Cloud, create a project, enable the **Google Sheets API**, create a service account and download its JSON key. Share the sheet with the account's email as **Viewer**. Set `GOOGLE_SERVICE_ACCOUNT_EMAIL`, and set `GOOGLE_PRIVATE_KEY_BASE64` to the key's `private_key` value encoded as base64:
+   ```bash
+   node -e "console.log(Buffer.from(require('./key.json').private_key).toString('base64'))"
+   ```
+   Delete `key.json` afterwards and never commit it.
+6. **Rate limits.** In Vercel > Firewall, add a rate limit for `POST` requests to `/api/certificate` and `/admin`. The app has its own limits too, but each server instance counts separately.
+7. **Study guide.** The PDF is not in this repo, because visitors get it through the contact form. Upload it in the admin panel under PDFs, or run `npm run pdfs` to make it on your computer.
+8. **Check a preview.** Test the certificate check, an enquiry, the PDF, and an admin notice.
+9. **Go live.** Then set the Google Sheet's general access to **Restricted**, and check one certificate again.
+
+## Admin panel
+
+- **Change the password:** run `npm run admin:password`, replace `ADMIN_PASSWORD_HASH`, and redeploy. Changing `SESSION_SECRET` also signs out every device.
+- **Backup:** the link at the bottom of the dashboard downloads all content and contacts. It contains personal details, so keep it private.
+- **Old contacts:** contacts older than 12 months are marked so that they can be deleted.
+
+## Where things are
+
+| Folder | Contents |
+|---|---|
+| `src/app/(public)`, `src/app/admin`, `src/app/api` | Pages and server routes |
+| `src/features` | Notices, questions, PDFs, contacts, certificates and analytics |
+| `src/lib` | Storage, login, tokens and form rules |
+| `content/seed`, `content/pdfs` | Starter content, used until something is saved in the admin panel |
+| `docs/MASTER-PLAN.md` | The full plan and the reasons behind it |

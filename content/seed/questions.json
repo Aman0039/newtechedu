@@ -1,0 +1,1602 @@
+[
+ {
+  "id": "cb-01",
+  "topic": "computer-basics",
+  "text": "Which part is called the brain of the computer?",
+  "options": [
+   "Monitor",
+   "Keyboard",
+   "Printer",
+   "CPU"
+  ],
+  "answer": 3,
+  "explanation": "The CPU (Central Processing Unit) carries out instructions and does the calculations.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-02",
+  "topic": "computer-basics",
+  "text": "Which memory loses its data when the computer is switched off?",
+  "options": [
+   "ROM",
+   "Hard disk",
+   "RAM",
+   "Pen drive"
+  ],
+  "answer": 2,
+  "explanation": "RAM is volatile. It holds data only while the computer has power.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-03",
+  "topic": "computer-basics",
+  "text": "Which of these is an input device?",
+  "options": [
+   "Monitor",
+   "Keyboard",
+   "Speaker",
+   "Printer"
+  ],
+  "answer": 1,
+  "explanation": "A keyboard sends data into the computer. The others give output.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-04",
+  "topic": "computer-basics",
+  "text": "Which of these is an output device?",
+  "options": [
+   "Monitor",
+   "Mouse",
+   "Scanner",
+   "Microphone"
+  ],
+  "answer": 0,
+  "explanation": "A monitor shows results to the user, so it is an output device.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-05",
+  "topic": "computer-basics",
+  "text": "How many bits make one byte?",
+  "options": [
+   "8",
+   "4",
+   "16",
+   "1024"
+  ],
+  "answer": 0,
+  "explanation": "One byte is a group of 8 bits.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-06",
+  "topic": "computer-basics",
+  "text": "How many bytes are in 1 kilobyte in the binary system used by computers?",
+  "options": [
+   "1000",
+   "100",
+   "8",
+   "1024"
+  ],
+  "answer": 3,
+  "explanation": "Computers count in powers of 2, and 2 to the power 10 is 1024.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-07",
+  "topic": "computer-basics",
+  "text": "Which of these is the largest unit of storage?",
+  "options": [
+   "Gigabyte",
+   "Megabyte",
+   "Terabyte",
+   "Kilobyte"
+  ],
+  "answer": 2,
+  "explanation": "The order is KB, MB, GB, TB. Each is 1024 times the one before.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-08",
+  "topic": "computer-basics",
+  "text": "Which of these is an operating system?",
+  "options": [
+   "MS Word",
+   "Windows",
+   "Google Chrome",
+   "Tally"
+  ],
+  "answer": 1,
+  "explanation": "An operating system runs the whole computer. The others are application programs.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-09",
+  "topic": "computer-basics",
+  "text": "What are the physical parts of a computer called?",
+  "options": [
+   "Software",
+   "Hardware",
+   "Firmware",
+   "Data"
+  ],
+  "answer": 1,
+  "explanation": "Hardware is anything you can touch, such as the keyboard or hard disk.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-10",
+  "topic": "computer-basics",
+  "text": "Which number system does a computer use internally?",
+  "options": [
+   "Binary",
+   "Decimal",
+   "Octal",
+   "Roman"
+  ],
+  "answer": 0,
+  "explanation": "Computers use only 0 and 1, which is the binary system.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-11",
+  "topic": "computer-basics",
+  "text": "What does the ALU inside the CPU do?",
+  "options": [
+   "Stores files permanently",
+   "Displays pictures",
+   "Connects to the internet",
+   "Arithmetic and logic operations"
+  ],
+  "answer": 3,
+  "explanation": "ALU stands for Arithmetic Logic Unit. It does calculations and comparisons.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-12",
+  "topic": "computer-basics",
+  "text": "Which memory is the fastest among these?",
+  "options": [
+   "Hard disk",
+   "RAM",
+   "Cache memory",
+   "Pen drive"
+  ],
+  "answer": 2,
+  "explanation": "Cache sits in or next to the CPU and is faster than RAM.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-13",
+  "topic": "computer-basics",
+  "text": "Which key is used to refresh the desktop or a web page in Windows?",
+  "options": [
+   "F1",
+   "F2",
+   "F5",
+   "F12"
+  ],
+  "answer": 2,
+  "explanation": "F5 refreshes the current window or page.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-14",
+  "topic": "computer-basics",
+  "text": "Which shortcut permanently deletes a selected file without sending it to the Recycle Bin?",
+  "options": [
+   "Ctrl + Delete",
+   "Shift + Delete",
+   "Alt + Delete",
+   "Ctrl + D"
+  ],
+  "answer": 1,
+  "explanation": "Shift + Delete skips the Recycle Bin, so use it carefully.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-15",
+  "topic": "computer-basics",
+  "text": "Which shortcut switches between open windows?",
+  "options": [
+   "Alt + Tab",
+   "Ctrl + C",
+   "Shift + Tab",
+   "Ctrl + Esc"
+  ],
+  "answer": 0,
+  "explanation": "Hold Alt and press Tab to move between open windows.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-16",
+  "topic": "computer-basics",
+  "text": "What is the starting process of a computer called?",
+  "options": [
+   "Loading",
+   "Formatting",
+   "Compiling",
+   "Booting"
+  ],
+  "answer": 3,
+  "explanation": "Booting loads the operating system into memory when the computer starts.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-17",
+  "topic": "computer-basics",
+  "text": "Who is known as the father of the computer?",
+  "options": [
+   "Bill Gates",
+   "Tim Berners-Lee",
+   "Steve Jobs",
+   "Charles Babbage"
+  ],
+  "answer": 3,
+  "explanation": "Charles Babbage designed the Analytical Engine in the 1830s.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-18",
+  "topic": "computer-basics",
+  "text": "Which electronic part was the main technology of first-generation computers?",
+  "options": [
+   "Transistors",
+   "Integrated circuits",
+   "Vacuum tubes",
+   "Microprocessors"
+  ],
+  "answer": 2,
+  "explanation": "First-generation computers used vacuum tubes. Transistors came in the second generation.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-19",
+  "topic": "computer-basics",
+  "text": "Which of these is system software?",
+  "options": [
+   "MS Excel",
+   "Device driver",
+   "Photoshop",
+   "VLC media player"
+  ],
+  "answer": 1,
+  "explanation": "A device driver helps the operating system control hardware.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "cb-20",
+  "topic": "computer-basics",
+  "text": "Which port is commonly used to connect a pen drive?",
+  "options": [
+   "USB",
+   "VGA",
+   "HDMI",
+   "Ethernet"
+  ],
+  "answer": 0,
+  "explanation": "Pen drives use a USB port. VGA and HDMI are for displays, and Ethernet is for networks.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-01",
+  "topic": "ms-office",
+  "text": "Which program is used mainly to make letters and documents?",
+  "options": [
+   "MS Excel",
+   "MS Word",
+   "MS PowerPoint",
+   "MS Access"
+  ],
+  "answer": 1,
+  "explanation": "MS Word is a word processor.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-02",
+  "topic": "ms-office",
+  "text": "What is the default file extension of a modern Word document?",
+  "options": [
+   ".docx",
+   ".xlsx",
+   ".pptx",
+   ".txt"
+  ],
+  "answer": 0,
+  "explanation": "Word saves as .docx, Excel as .xlsx and PowerPoint as .pptx.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-03",
+  "topic": "ms-office",
+  "text": "Which shortcut saves a file?",
+  "options": [
+   "Ctrl + P",
+   "Ctrl + V",
+   "Ctrl + N",
+   "Ctrl + S"
+  ],
+  "answer": 3,
+  "explanation": "Ctrl + S saves. Use it often while you work.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-04",
+  "topic": "ms-office",
+  "text": "Which shortcut undoes the last action?",
+  "options": [
+   "Ctrl + Y",
+   "Ctrl + X",
+   "Ctrl + Z",
+   "Ctrl + U"
+  ],
+  "answer": 2,
+  "explanation": "Ctrl + Z undoes, and Ctrl + Y repeats or redoes.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-05",
+  "topic": "ms-office",
+  "text": "What must every Excel formula begin with?",
+  "options": [
+   "# (hash)",
+   "$ (dollar)",
+   "= (equal sign)",
+   "% (percent)"
+  ],
+  "answer": 2,
+  "explanation": "The equal sign tells Excel that the cell contains a formula.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-06",
+  "topic": "ms-office",
+  "text": "What is the point where a row and a column meet in Excel called?",
+  "options": [
+   "Sheet",
+   "Cell",
+   "Range",
+   "Table"
+  ],
+  "answer": 1,
+  "explanation": "Each cell has an address, such as B4.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-07",
+  "topic": "ms-office",
+  "text": "Which function adds the numbers in cells A1 to A10?",
+  "options": [
+   "=SUM(A1:A10)",
+   "=ADD(A1:A10)",
+   "=TOTAL(A1:A10)",
+   "=PLUS(A1:A10)"
+  ],
+  "answer": 0,
+  "explanation": "SUM adds every number in the range.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-08",
+  "topic": "ms-office",
+  "text": "Which Excel function finds the largest value?",
+  "options": [
+   "TOP",
+   "HIGH",
+   "LARGEST",
+   "MAX"
+  ],
+  "answer": 3,
+  "explanation": "MAX returns the largest value and MIN returns the smallest.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-09",
+  "topic": "ms-office",
+  "text": "Which feature sends one letter to many people with different names?",
+  "options": [
+   "Track Changes",
+   "Word Count",
+   "Page Break",
+   "Mail Merge"
+  ],
+  "answer": 3,
+  "explanation": "Mail Merge joins one letter with a list of names and addresses.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-10",
+  "topic": "ms-office",
+  "text": "Which key starts a PowerPoint slide show from the first slide?",
+  "options": [
+   "F1",
+   "F7",
+   "F5",
+   "Esc"
+  ],
+  "answer": 2,
+  "explanation": "F5 starts from the first slide. Shift + F5 starts from the current one.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-11",
+  "topic": "ms-office",
+  "text": "Which key opens the spelling check in Word?",
+  "options": [
+   "F2",
+   "F7",
+   "F5",
+   "F12"
+  ],
+  "answer": 1,
+  "explanation": "F7 opens the spelling and grammar check.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-12",
+  "topic": "ms-office",
+  "text": "What does the dollar sign do in the cell address $A$1?",
+  "options": [
+   "Keeps the address fixed when copied",
+   "Shows money in rupees",
+   "Hides the cell",
+   "Deletes the cell"
+  ],
+  "answer": 0,
+  "explanation": "$A$1 is an absolute reference. It does not change when the formula is copied.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-13",
+  "topic": "ms-office",
+  "text": "What does Ctrl + B do to selected text?",
+  "options": [
+   "Makes it bold",
+   "Makes it blue",
+   "Adds a bullet",
+   "Breaks the line"
+  ],
+  "answer": 0,
+  "explanation": "Ctrl + B is bold, Ctrl + I is italic and Ctrl + U is underline.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-14",
+  "topic": "ms-office",
+  "text": "What is the movement between two PowerPoint slides called?",
+  "options": [
+   "Animation",
+   "Template",
+   "Layout",
+   "Transition"
+  ],
+  "answer": 3,
+  "explanation": "A transition is between slides. An animation is on items inside a slide.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-15",
+  "topic": "ms-office",
+  "text": "Which Excel feature shows only the rows that match a condition?",
+  "options": [
+   "Merge",
+   "Freeze Panes",
+   "Filter",
+   "Wrap Text"
+  ],
+  "answer": 2,
+  "explanation": "Filter hides the rows that do not match. It does not delete them.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-16",
+  "topic": "ms-office",
+  "text": "Which shortcut selects everything in a document?",
+  "options": [
+   "Ctrl + E",
+   "Ctrl + A",
+   "Ctrl + S",
+   "Ctrl + L"
+  ],
+  "answer": 1,
+  "explanation": "Ctrl + A means select all.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-17",
+  "topic": "ms-office",
+  "text": "Which alignment does Ctrl + E apply in Word?",
+  "options": [
+   "Left",
+   "Centre",
+   "Right",
+   "Justify"
+  ],
+  "answer": 1,
+  "explanation": "Ctrl + E centres, Ctrl + L aligns left, Ctrl + R aligns right and Ctrl + J justifies.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-18",
+  "topic": "ms-office",
+  "text": "Which function counts the cells that contain numbers?",
+  "options": [
+   "COUNT",
+   "COUNTA",
+   "SUM",
+   "LEN"
+  ],
+  "answer": 0,
+  "explanation": "COUNT counts numbers only. COUNTA counts every cell that is not empty.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-19",
+  "topic": "ms-office",
+  "text": "In Excel, what is column A, row 5 written as?",
+  "options": [
+   "5A",
+   "A:5",
+   "R5A",
+   "A5"
+  ],
+  "answer": 3,
+  "explanation": "The column letter comes first, then the row number.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "mo-20",
+  "topic": "ms-office",
+  "text": "Which shortcut opens the Print window?",
+  "options": [
+   "Ctrl + O",
+   "Ctrl + F",
+   "Ctrl + P",
+   "Ctrl + W"
+  ],
+  "answer": 2,
+  "explanation": "Ctrl + P opens printing options in most programs.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-01",
+  "topic": "internet-networking",
+  "text": "What is the internet?",
+  "options": [
+   "One very large computer",
+   "A worldwide network of connected networks",
+   "A type of software",
+   "A company that makes websites"
+  ],
+  "answer": 1,
+  "explanation": "The internet joins millions of smaller networks so that they can share data.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-02",
+  "topic": "internet-networking",
+  "text": "Which program do you use to open websites?",
+  "options": [
+   "Web browser",
+   "Word processor",
+   "Antivirus",
+   "Calculator"
+  ],
+  "answer": 0,
+  "explanation": "Chrome, Edge and Firefox are web browsers.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-03",
+  "topic": "internet-networking",
+  "text": "Which device sends data between your home network and the internet?",
+  "options": [
+   "Monitor",
+   "Scanner",
+   "UPS",
+   "Router"
+  ],
+  "answer": 3,
+  "explanation": "A router chooses where to send data between networks.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-04",
+  "topic": "internet-networking",
+  "text": "What does DNS do?",
+  "options": [
+   "Deletes viruses",
+   "Makes the screen brighter",
+   "Changes a website name into an IP address",
+   "Stores your photos"
+  ],
+  "answer": 2,
+  "explanation": "DNS works like a phone book: you know the name, and it finds the number.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-05",
+  "topic": "internet-networking",
+  "text": "What is an IP address?",
+  "options": [
+   "A type of email",
+   "A website password",
+   "A number that identifies a device on a network",
+   "A computer brand"
+  ],
+  "answer": 2,
+  "explanation": "Data uses the IP address to reach the right device.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-06",
+  "topic": "internet-networking",
+  "text": "A network inside one classroom or office is called what?",
+  "options": [
+   "WAN",
+   "LAN",
+   "MAN",
+   "GPS"
+  ],
+  "answer": 1,
+  "explanation": "LAN stands for Local Area Network and covers a small area.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-07",
+  "topic": "internet-networking",
+  "text": "Which network covers the largest area?",
+  "options": [
+   "WAN",
+   "LAN",
+   "PAN",
+   "A Bluetooth link"
+  ],
+  "answer": 0,
+  "explanation": "A Wide Area Network can cover cities and countries. The internet is the biggest example.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-08",
+  "topic": "internet-networking",
+  "text": "What does the S in HTTPS tell you?",
+  "options": [
+   "The website is free",
+   "The website is fast",
+   "The website belongs to a school",
+   "The connection is encrypted"
+  ],
+  "answer": 3,
+  "explanation": "HTTPS protects data while it travels. It does not prove that the website is honest.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-09",
+  "topic": "internet-networking",
+  "text": "What are the small pieces of data sent over a network called?",
+  "options": [
+   "Pixels",
+   "Pages",
+   "Plugs",
+   "Packets"
+  ],
+  "answer": 3,
+  "explanation": "Data is split into packets, sent, and joined again at the other end.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-10",
+  "topic": "internet-networking",
+  "text": "What does an ISP provide?",
+  "options": [
+   "Computer hardware repair",
+   "A free website",
+   "An internet connection",
+   "An operating system"
+  ],
+  "answer": 2,
+  "explanation": "ISP stands for Internet Service Provider, such as Jio, Airtel or BSNL.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-11",
+  "topic": "internet-networking",
+  "text": "Which device connects many computers inside one LAN?",
+  "options": [
+   "Projector",
+   "Switch",
+   "Joystick",
+   "Plotter"
+  ],
+  "answer": 1,
+  "explanation": "A switch sends data to the correct device inside a local network.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-12",
+  "topic": "internet-networking",
+  "text": "A message asks for your bank OTP to give you a prize. What is this?",
+  "options": [
+   "Phishing",
+   "Browsing",
+   "Backup",
+   "Streaming"
+  ],
+  "answer": 0,
+  "explanation": "Phishing tricks people into sharing secrets. Never share an OTP with anyone.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-13",
+  "topic": "internet-networking",
+  "text": "Which of these is the strongest password?",
+  "options": [
+   "Mango#Train72!River",
+   "123456",
+   "password",
+   "rahul"
+  ],
+  "answer": 0,
+  "explanation": "A long password with mixed words, numbers and symbols is hard to guess.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-14",
+  "topic": "internet-networking",
+  "text": "What does downloading mean?",
+  "options": [
+   "Sending a file from your device to the internet",
+   "Deleting a file",
+   "Printing a file",
+   "Copying a file from the internet to your device"
+  ],
+  "answer": 3,
+  "explanation": "Downloading brings data to you. Uploading sends data out.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-15",
+  "topic": "internet-networking",
+  "text": "What is a server?",
+  "options": [
+   "A person who repairs computers",
+   "A type of keyboard",
+   "A computer that provides data or services to other computers",
+   "A cable"
+  ],
+  "answer": 2,
+  "explanation": "When you open a website, a server sends the page to your browser.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-16",
+  "topic": "internet-networking",
+  "text": "What does a firewall do?",
+  "options": [
+   "Cools the computer",
+   "Blocks unwanted network traffic",
+   "Increases storage",
+   "Repairs a broken screen"
+  ],
+  "answer": 1,
+  "explanation": "A firewall checks network traffic and blocks what the rules do not allow.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-17",
+  "topic": "internet-networking",
+  "text": "Which symbol must every email address contain?",
+  "options": [
+   "#",
+   "@",
+   "&",
+   "*"
+  ],
+  "answer": 1,
+  "explanation": "The @ sign separates the user name from the mail service.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-18",
+  "topic": "internet-networking",
+  "text": "In the email address info@example.com, what is example.com?",
+  "options": [
+   "The domain name",
+   "The user name",
+   "The password",
+   "The subject"
+  ],
+  "answer": 0,
+  "explanation": "The part after @ is the domain that handles the mail.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-19",
+  "topic": "internet-networking",
+  "text": "In email, what does BCC do?",
+  "options": [
+   "Deletes the email after reading",
+   "Sends the email later",
+   "Makes the text bold",
+   "Sends a copy without showing that address to the others"
+  ],
+  "answer": 3,
+  "explanation": "BCC means Blind Carbon Copy. Other receivers cannot see BCC addresses.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "in-20",
+  "topic": "internet-networking",
+  "text": "Which cable type sends data as light?",
+  "options": [
+   "Coaxial cable",
+   "Telephone wire",
+   "Fibre optic cable",
+   "Power cable"
+  ],
+  "answer": 2,
+  "explanation": "Fibre optic cables carry light, so they are very fast over long distances.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-01",
+  "topic": "full-forms",
+  "text": "What is the full form of CPU?",
+  "options": [
+   "Computer Personal Unit",
+   "Central Power Unit",
+   "Central Processing Unit",
+   "Control Processing Unit"
+  ],
+  "answer": 2,
+  "explanation": "The CPU processes instructions.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-02",
+  "topic": "full-forms",
+  "text": "What is the full form of RAM?",
+  "options": [
+   "Read Access Memory",
+   "Random Access Memory",
+   "Rapid Action Memory",
+   "Random Active Machine"
+  ],
+  "answer": 1,
+  "explanation": "RAM is the computer's working memory.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-03",
+  "topic": "full-forms",
+  "text": "What is the full form of ROM?",
+  "options": [
+   "Read Only Memory",
+   "Random Only Memory",
+   "Read Open Memory",
+   "Run On Memory"
+  ],
+  "answer": 0,
+  "explanation": "ROM keeps its data even without power.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-04",
+  "topic": "full-forms",
+  "text": "What is the full form of USB?",
+  "options": [
+   "United System Bus",
+   "Universal System Board",
+   "User Serial Board",
+   "Universal Serial Bus"
+  ],
+  "answer": 3,
+  "explanation": "USB connects devices such as a mouse, printer or pen drive.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-05",
+  "topic": "full-forms",
+  "text": "What is the full form of WWW?",
+  "options": [
+   "World Web Wide",
+   "Wide World Web",
+   "Web World Wide",
+   "World Wide Web"
+  ],
+  "answer": 3,
+  "explanation": "The web is the collection of linked pages we open in a browser.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-06",
+  "topic": "full-forms",
+  "text": "What is the full form of URL?",
+  "options": [
+   "Universal Resource Link",
+   "United Resource Locator",
+   "Uniform Resource Locator",
+   "Uniform Reference Link"
+  ],
+  "answer": 2,
+  "explanation": "A URL is the address of a page or file on the web.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-07",
+  "topic": "full-forms",
+  "text": "What is the full form of HTTP?",
+  "options": [
+   "High Text Transfer Program",
+   "HyperText Transfer Protocol",
+   "HyperText Transmission Page",
+   "Home Text Transfer Protocol"
+  ],
+  "answer": 1,
+  "explanation": "HTTP is the set of rules for sending web pages.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-08",
+  "topic": "full-forms",
+  "text": "What is the full form of HTML?",
+  "options": [
+   "HyperText Markup Language",
+   "High Text Machine Language",
+   "HyperText Making Language",
+   "Home Tool Markup Language"
+  ],
+  "answer": 0,
+  "explanation": "HTML gives a web page its structure.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-09",
+  "topic": "full-forms",
+  "text": "What is the full form of LAN?",
+  "options": [
+   "Local Area Network",
+   "Large Area Network",
+   "Long Access Network",
+   "Local Access Node"
+  ],
+  "answer": 0,
+  "explanation": "A LAN covers a small place, such as one office.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-10",
+  "topic": "full-forms",
+  "text": "What is the full form of WAN?",
+  "options": [
+   "Wireless Area Network",
+   "World Access Network",
+   "Wide Access Node",
+   "Wide Area Network"
+  ],
+  "answer": 3,
+  "explanation": "A WAN covers a large area, such as many cities.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-11",
+  "topic": "full-forms",
+  "text": "What is the full form of PDF?",
+  "options": [
+   "Printed Document File",
+   "Personal Data File",
+   "Portable Document Format",
+   "Public Document Form"
+  ],
+  "answer": 2,
+  "explanation": "A PDF looks the same on every device.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-12",
+  "topic": "full-forms",
+  "text": "What is the full form of OS?",
+  "options": [
+   "Open Software",
+   "Operating System",
+   "Output System",
+   "Online Service"
+  ],
+  "answer": 1,
+  "explanation": "Windows, Linux and Android are operating systems.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-13",
+  "topic": "full-forms",
+  "text": "What is the full form of DNS?",
+  "options": [
+   "Data Network Service",
+   "Domain Name System",
+   "Digital Name Server",
+   "Domain Number System"
+  ],
+  "answer": 1,
+  "explanation": "DNS turns names into IP addresses.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-14",
+  "topic": "full-forms",
+  "text": "What is the full form of ISP?",
+  "options": [
+   "Internet Service Provider",
+   "Internal System Program",
+   "Internet Security Protocol",
+   "International Service Provider"
+  ],
+  "answer": 0,
+  "explanation": "An ISP gives you an internet connection.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-15",
+  "topic": "full-forms",
+  "text": "What is the full form of BIOS?",
+  "options": [
+   "Binary Input Output System",
+   "Basic Internal Operating System",
+   "Built-in Operating Software",
+   "Basic Input Output System"
+  ],
+  "answer": 3,
+  "explanation": "The BIOS checks the hardware and starts the computer.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-16",
+  "topic": "full-forms",
+  "text": "What is the full form of SSD?",
+  "options": [
+   "Super Speed Disk",
+   "System Storage Device",
+   "Solid State Drive",
+   "Solid Storage Disk"
+  ],
+  "answer": 2,
+  "explanation": "An SSD has no moving parts and is faster than a hard disk.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-17",
+  "topic": "full-forms",
+  "text": "What is the full form of OTP?",
+  "options": [
+   "Online Transfer Password",
+   "One Time Payment",
+   "One Time Password",
+   "Only Text Password"
+  ],
+  "answer": 2,
+  "explanation": "An OTP works once and for a short time. Never share it.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-18",
+  "topic": "full-forms",
+  "text": "What is the full form of UPS in computers?",
+  "options": [
+   "Universal Power Supply",
+   "Uninterruptible Power Supply",
+   "United Power System",
+   "Unit Power Switch"
+  ],
+  "answer": 1,
+  "explanation": "A UPS gives backup power long enough to save your work.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-19",
+  "topic": "full-forms",
+  "text": "What is the full form of GUI?",
+  "options": [
+   "Graphical User Interface",
+   "General User Interface",
+   "Graphical Unit Input",
+   "Global User Internet"
+  ],
+  "answer": 0,
+  "explanation": "A GUI uses windows, icons and menus instead of typed commands.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "ff-20",
+  "topic": "full-forms",
+  "text": "What is the full form of IP in IP address?",
+  "options": [
+   "Internal Program",
+   "Internet Provider",
+   "Input Process",
+   "Internet Protocol"
+  ],
+  "answer": 3,
+  "explanation": "The Internet Protocol sets the rules for addressing and sending data.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-01",
+  "topic": "tally-gst",
+  "text": "What is TallyPrime mainly used for?",
+  "options": [
+   "Accounting",
+   "Photo editing",
+   "Making slides",
+   "Playing videos"
+  ],
+  "answer": 0,
+  "explanation": "TallyPrime records accounts, stock and tax details for a business.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-02",
+  "topic": "tally-gst",
+  "text": "What is the full form of GST?",
+  "options": [
+   "General Sales Tax",
+   "Government Service Tax",
+   "Goods and Sales Total",
+   "Goods and Services Tax"
+  ],
+  "answer": 3,
+  "explanation": "GST is one tax on the supply of goods and services.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-03",
+  "topic": "tally-gst",
+  "text": "On which date did GST start in India?",
+  "options": [
+   "1 April 2016",
+   "1 January 2018",
+   "1 July 2017",
+   "15 August 2017"
+  ],
+  "answer": 2,
+  "explanation": "GST replaced many indirect taxes from 1 July 2017.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-04",
+  "topic": "tally-gst",
+  "text": "Which key opens a Payment voucher in TallyPrime?",
+  "options": [
+   "F4",
+   "F5",
+   "F6",
+   "F8"
+  ],
+  "answer": 1,
+  "explanation": "F4 is Contra, F5 is Payment, F6 is Receipt and F7 is Journal.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-05",
+  "topic": "tally-gst",
+  "text": "Which key opens a Receipt voucher in TallyPrime?",
+  "options": [
+   "F5",
+   "F6",
+   "F7",
+   "F9"
+  ],
+  "answer": 1,
+  "explanation": "Use a Receipt voucher when money comes into the business.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-06",
+  "topic": "tally-gst",
+  "text": "Which key opens a Sales voucher in TallyPrime?",
+  "options": [
+   "F8",
+   "F9",
+   "F7",
+   "F4"
+  ],
+  "answer": 0,
+  "explanation": "F8 is Sales and F9 is Purchase.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-07",
+  "topic": "tally-gst",
+  "text": "Which voucher records cash deposited into the business bank account?",
+  "options": [
+   "Payment",
+   "Sales",
+   "Journal",
+   "Contra"
+  ],
+  "answer": 3,
+  "explanation": "Contra is for movement between the cash and bank accounts of the business.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-08",
+  "topic": "tally-gst",
+  "text": "Which key changes the voucher date in TallyPrime?",
+  "options": [
+   "F1",
+   "F10",
+   "F2",
+   "F12"
+  ],
+  "answer": 2,
+  "explanation": "F2 changes the date.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-09",
+  "topic": "tally-gst",
+  "text": "Which two taxes are charged on a sale within the same state?",
+  "options": [
+   "IGST and CGST",
+   "IGST and customs duty",
+   "CGST and SGST",
+   "SGST and income tax"
+  ],
+  "answer": 2,
+  "explanation": "For a sale within one state, GST is shared by the centre (CGST) and the state (SGST).",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-10",
+  "topic": "tally-gst",
+  "text": "Which tax is charged on a sale from one state to another?",
+  "options": [
+   "SGST",
+   "IGST",
+   "CGST",
+   "Professional tax"
+  ],
+  "answer": 1,
+  "explanation": "IGST stands for Integrated GST and applies to sales between states.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-11",
+  "topic": "tally-gst",
+  "text": "How many characters are in a GSTIN?",
+  "options": [
+   "15",
+   "10",
+   "12",
+   "16"
+  ],
+  "answer": 0,
+  "explanation": "A GSTIN has 15 characters and includes the PAN of the business.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-12",
+  "topic": "tally-gst",
+  "text": "What are HSN codes used for?",
+  "options": [
+   "Numbering employees",
+   "Counting computers",
+   "Naming bank branches",
+   "Classifying goods"
+  ],
+  "answer": 3,
+  "explanation": "HSN stands for Harmonised System of Nomenclature.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-13",
+  "topic": "tally-gst",
+  "text": "What is a ledger?",
+  "options": [
+   "A list of computer files",
+   "A type of printer",
+   "A tax officer",
+   "A record of all transactions of one account"
+  ],
+  "answer": 3,
+  "explanation": "For example, the Rent ledger shows every rent entry.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-14",
+  "topic": "tally-gst",
+  "text": "In accounting, what is always equal in every entry?",
+  "options": [
+   "Sales and purchase",
+   "Profit and loss",
+   "Debit and credit",
+   "Cash and bank"
+  ],
+  "answer": 2,
+  "explanation": "In double entry, total debit equals total credit.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-15",
+  "topic": "tally-gst",
+  "text": "Which statement shows what a business owns and owes on a given date?",
+  "options": [
+   "Sales register",
+   "Balance Sheet",
+   "Pay slip",
+   "Purchase order"
+  ],
+  "answer": 1,
+  "explanation": "A Balance Sheet lists assets and liabilities.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-16",
+  "topic": "tally-gst",
+  "text": "What is the money that customers still have to pay a business called?",
+  "options": [
+   "Sundry Debtors",
+   "Sundry Creditors",
+   "Capital",
+   "Drawings"
+  ],
+  "answer": 0,
+  "explanation": "Customers who owe money are debtors. Suppliers we owe are creditors.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-17",
+  "topic": "tally-gst",
+  "text": "What does Input Tax Credit let a registered business do?",
+  "options": [
+   "Reduce GST payable by the eligible GST paid on purchases",
+   "Avoid making bills",
+   "Borrow money from a bank",
+   "Pay salaries without records"
+  ],
+  "answer": 0,
+  "explanation": "Eligible GST paid on purchases is subtracted from the GST collected on sales.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-18",
+  "topic": "tally-gst",
+  "text": "Which GST return gives the details of outward supplies (sales)?",
+  "options": [
+   "GSTR-3B",
+   "GSTR-9",
+   "ITR-1",
+   "GSTR-1"
+  ],
+  "answer": 3,
+  "explanation": "GSTR-1 lists sales. GSTR-3B is a summary return used to pay the tax.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-19",
+  "topic": "tally-gst",
+  "text": "Which voucher records goods bought from a supplier on credit?",
+  "options": [
+   "Sales",
+   "Receipt",
+   "Purchase",
+   "Contra"
+  ],
+  "answer": 2,
+  "explanation": "Press F9 to open a Purchase voucher in TallyPrime.",
+  "level": "easy",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ },
+ {
+  "id": "tg-20",
+  "topic": "tally-gst",
+  "text": "What is money taken out by the owner for personal use called?",
+  "options": [
+   "Capital",
+   "Drawings",
+   "Income",
+   "Discount"
+  ],
+  "answer": 1,
+  "explanation": "Drawings reduce the owner's capital.",
+  "level": "medium",
+  "status": "published",
+  "updatedAt": "2026-12-24T06:00:00.000Z"
+ }
+]

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "new-tech-study-guide",
+    "title": "New Tech Computer Study Guide",
+    "description": "One free guide for beginners: how the internet works, networking basics, important full forms and 100 questions with answers.",
+    "contents": [
+      "How the Internet Works",
+      "Networking Basics",
+      "Important Full Forms",
+      "Important Questions",
+      "New Tech courses"
+    ],
+    "file": "seed/new-tech-study-guide.pdf",
+    "pages": 26,
+    "bytes": 2039940,
+    "status": "published",
+    "updatedAt": "2026-12-24T16:51:53.872Z"
+  }
+]

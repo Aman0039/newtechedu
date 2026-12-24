@@ -1,0 +1,22 @@
+[
+  {
+    "id": "welcome-practice",
+    "slug": "free-mcq-practice-is-open",
+    "title": "Free MCQ practice is now open",
+    "body": "Practise 100 computer questions on five topics, free for everyone. You see the right answer and a short explanation after every question.\n\nOpen the Practice page to begin. No sign-up is needed.",
+    "pinned": true,
+    "status": "published",
+    "publishedAt": "2026-12-24T06:00:00.000Z",
+    "updatedAt": "2026-12-24T06:00:00.000Z"
+  },
+  {
+    "id": "welcome-pdfs",
+    "slug": "free-computer-study-guide",
+    "title": "Free computer study guide for beginners",
+    "body": "One PDF explains how the internet works, networking basics and important full forms, with 100 questions and answers for practice. It also shows every New Tech course.\n\nOpen the Free PDFs page and tell us where to reach you to get your copy.",
+    "pinned": false,
+    "status": "published",
+    "publishedAt": "2026-12-24T05:00:00.000Z",
+    "updatedAt": "2026-12-24T06:00:00.000Z"
+  }
+]

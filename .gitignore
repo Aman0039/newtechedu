@@ -32,3 +32,20 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Next.js
+.next
+next-env.d.ts
+*.tsbuildinfo
+
+# The study guide is given out through the contact form, so it stays out of the repo
+content/pdfs/*.pdf
+
+# Local data (contacts, uploads) and test output
+.data
+.data-test
+test-results
+playwright-report
+
+.env.*
+!.env.example
