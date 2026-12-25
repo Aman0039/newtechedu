@@ -51,7 +51,7 @@
 /* Held upright (phones and tablets), the drawing stays under the menu bar while its steps scroll past below it. */
 @media (width < 64rem) and (orientation: portrait) {
   .journey-grid { display: flex; flex-direction: column; }
-  .journey-grid > [data-art] { position: sticky; top: 4rem; z-index: 10; }
+  .journey-grid > [data-art] { position: sticky; top: 0; z-index: 10; margin-top: -2.5rem; padding-top: 5rem; background: linear-gradient(var(--color-ink) 5rem, #0b2027 0); }
   .journey-grid > [data-art] svg { max-height: 60svh; }
   .journey-grid > [data-steps] > li:not(:last-child) { padding-bottom: 5rem; }
 }
@@ -59,7 +59,46 @@
 @media (width >= 64rem) { .journey-grid { --art: 56%; gap: 1.75rem 2.5rem; align-items: center; grid-template: "head head" auto "steps art" auto / minmax(0, 1fr) var(--art); } .journey-grid > :first-child { padding-right: 18rem; } .journey-grid > [data-steps] { height: 100%; } .journey-grid > a { grid-area: head; justify-self: end; } }
 @media (width >= 80rem) and (height >= 50rem) { .journey-grid h3 { font-size: 1.375rem; } .journey-grid [data-steps] p { font-size: 1.125rem; } }
 
+/* Phones and tablets: the menu bar floats over the page, so the dark first screen of each page begins behind it. */
+@media (width < 64rem) { #main { padding-top: 5rem; background: linear-gradient(var(--color-ink) 5.1rem, transparent 0); } }
+/* How far the page has been read, along the straight part of the bar. Browsers without this feature show no line. */
+.read-line { display: none; }
+@supports (animation-timeline: scroll()) {
+  .read-line { display: block; position: absolute; inset: auto 2rem -1px; height: 2px; border-radius: 2px; background: var(--signal); transform: scaleX(0); transform-origin: left; animation: read-line linear both; animation-timeline: scroll(root); }
+  @keyframes read-line { to { transform: scaleX(1); } }
+}
+/* Two lines that turn into a cross. */
+.menu-lines { position: relative; width: 1.375rem; height: 1rem; }
+.menu-lines > span { position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; border-radius: 2px; background: currentColor; translate: 0 -4px; transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.menu-lines > span + span { translate: 0 4px; }
+@media (forced-colors: active) { .menu-lines > span { background: ButtonText; } }
+.site-menu[open] .menu-lines > span { translate: 0 0; rotate: 45deg; }
+.site-menu[open] .menu-lines > span + span { rotate: -45deg; }
+/* The menu grows out of its round button and shrinks back into it. */
+.site-menu {
+  --hole: calc(100% - 2.25rem) calc(var(--bar, 0px) + 2.5rem);
+  position: fixed; inset: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; padding-top: calc(var(--bar, 0px) + 0.5rem);
+  flex-direction: column; /* Here, so that it still holds while the menu closes. */
+  color: #fff; background: #14110f; overflow: hidden; pointer-events: none; clip-path: circle(0 at var(--hole));
+  transition: clip-path 0.45s cubic-bezier(0.4, 0, 0.2, 1), display 0.45s allow-discrete, overlay 0.45s allow-discrete;
+}
+@media (width >= 40rem) { .site-menu { --hole: calc(100% - 3rem) calc(var(--bar, 0px) + 2.5rem); } }
+.site-menu::backdrop { background: none; }
+.site-menu[open] { display: flex; pointer-events: auto; clip-path: circle(150% at var(--hole)); }
+@starting-style {
+  .site-menu[open] { clip-path: circle(0 at var(--hole)); }
+  .site-menu[open] .menu-lines > span { translate: 0 -4px; rotate: 0deg; }
+  .site-menu[open] .menu-lines > span + span { translate: 0 4px; rotate: 0deg; }
+}
+html:has(.site-menu[open]) { overflow: hidden; }
+.menu-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: clamp(1.25rem, 4svh, 2.5rem); width: 100%; max-width: 48rem; margin-inline: auto; padding: clamp(0.75rem, 4svh, 3rem) 1.75rem calc(1.5rem + env(safe-area-inset-bottom)); }
+@media (width >= 40rem) { .menu-body { padding-inline: 3rem; } }
+.menu-list a { padding-block: clamp(0.6rem, 2svh, 1.4rem); font-size: clamp(1.5rem, min(4.4svh, 8vw), 3rem); line-height: 1.25; }
+/* A phone on its side has room for two columns, not for five rows. */
+@media (width >= 32rem) and (height < 34rem) { .menu-body { max-width: 64rem; } .menu-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; } }
+
 @media (prefers-reduced-motion: no-preference) {
+  .menu-item { animation: enter 0.5s calc(0.12s + var(--at, 0) * 0.05s) cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   [data-state="open"][data-slot="dialog-content"] { animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
   [data-state="open"][data-slot="dialog-overlay"] { animation: fade 0.3s ease-out; }
   /* Dialogs are centred with "translate", so the start has to keep that and add only a small drop. */

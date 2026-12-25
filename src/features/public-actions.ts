@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { PDF_ACCESS_COOKIE } from "@/lib/constants";
 import { allowRequest } from "@/lib/request";
 import { enquirySchema, invalid, pdfRequestSchema, type ActionResult } from "@/lib/schemas";
@@ -23,15 +24,15 @@ export async function sendEnquiry(form: FormData): Promise<ActionResult<{ saved:
   try {
     await saveLead({ kind: "enquiry", ...input });
   } catch (error) {
-    await recordProblem({ area: "enquiry", message: `An enquiry could not be saved: ${messageOf(error)}` });
+    after(() => recordProblem({ area: "enquiry", message: `An enquiry could not be saved: ${messageOf(error)}` })); // The visitor does not wait for the log.
     return { ok: true, data: { saved: false, phone: input.phone } };
   }
-  await recordEvent({ type: "enquiry", subject: "site", score: 0, total: 0 });
+  after(() => recordEvent({ type: "enquiry", subject: "site", score: 0, total: 0 }));
   return { ok: true, data: { saved: true, phone: input.phone } };
 }
 
 async function linkFor(resourceId: string) {
-  await recordEvent({ type: "pdf", subject: resourceId, score: 0, total: 0 });
+  after(() => recordEvent({ type: "pdf", subject: resourceId, score: 0, total: 0 }));
   return `/api/download?token=${await signToken("pdf-download", { resource: resourceId }, "10m")}`;
 }
 
@@ -47,7 +48,7 @@ export async function requestPdf(form: FormData): Promise<ActionResult<{ url: st
   try {
     await saveLead({ kind: "pdf", name, phone, email, course, resourceTitle: resource.title });
   } catch (error) {
-    await recordProblem({ area: "pdf", message: `A PDF request could not be saved: ${messageOf(error)}` });
+    after(() => recordProblem({ area: "pdf", message: `A PDF request could not be saved: ${messageOf(error)}` }));
     saved = false;
   }
   // Only a saved contact opens the PDFs for 7 days. Otherwise the form is asked for again next time.

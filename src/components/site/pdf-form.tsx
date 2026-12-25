@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { requestPdf } from "@/features/public-actions";
-import { emailCentre } from "@/lib/email-centre";
+import { answerInTime, emailCentre } from "@/lib/email-centre";
 import { reportProblem } from "@/lib/report-problem";
 import { cn } from "@/lib/utils";
 import { CourseChoice } from "./course-choice";
@@ -42,7 +42,14 @@ export function PdfForm({ id, title, onReady, onBusy }: { id: string; title: str
     onBusy(true);
     start(async () => {
       setError(""); setErrors({});
-      const result = await requestPdf(data).catch(() => ({ ok: false as const, error: "No connection. Check your internet and try again.", fieldErrors: undefined }));
+      const result = await answerInTime(requestPdf(data)); // null: the server could not be reached, so there is no PDF, but the email may still arrive.
+      if (!result) {
+        const emailed = await emailCentre(data, { note: `asked for the PDF: ${title}` });
+        if (!emailed) reportProblem("pdf", "A PDF request was lost: it could not be saved or emailed.");
+        onBusy(false);
+        setError(emailed ? "We have your details, but the PDF could not be prepared. Please try again in a few minutes." : "No connection. Check your internet and try again.");
+        return;
+      }
       if (result.ok) {
         const { url, saved, phone } = result.data;
         const emailed = emailCentre(data, { phone, note: `asked for the PDF: ${title}` });

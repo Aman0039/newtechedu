@@ -12,6 +12,6 @@ export async function POST(request: Request) {
   if (Number(request.headers.get("content-length") ?? 0) > 4000) return new Response(null, { status: 413 });
   const parsed = report.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return new Response(null, { status: 400 });
-  await recordProblem(parsed.data);
+  await recordProblem(parsed.data, "browser");
   return new Response(null, { status: 204 });
 }

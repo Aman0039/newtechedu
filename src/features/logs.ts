@@ -9,23 +9,24 @@ const LOG_KEY = /^logs\/\d{4}-\d{2}\/(\d{13})_[a-f0-9]{8}\.json$/;
 const KEEP_DAYS = 60, SHOWN = 200;
 const timeOf = (key: string) => Number(LOG_KEY.exec(key)?.[1] ?? 0);
 
-// Each entry is one saved file, and saves are limited on Vercel's free plan. The same problem is written once in ten
-// minutes, and one server writes at most thirty an hour, so a broken page or a prankster cannot use them up.
-const QUIET = 600_000, HOUR = 3_600_000, MOST = 30;
+// Each entry is one saved file, and Vercel's free plan has 2,000 saves a month for the whole website. So one server writes
+// the same problem twice a day at most, and only so many a day in all. Browsers have their own small share: anyone can send
+// those, and they must not push out what the server itself has to say.
+const QUIET = 12 * 3_600_000, DAY = 24 * 3_600_000, MOST = { browser: 10, server: 25 };
 // Next.js loads this file once for each part of the server, so what was written is kept in one place they all share.
-const shared = globalThis as typeof globalThis & { ntLog?: { recent: Map<string, number>; written: number[] } };
-const memory = (shared.ntLog ??= { recent: new Map(), written: [] });
+const shared = globalThis as typeof globalThis & { ntLog?: { recent: Map<string, number>; written: Record<keyof typeof MOST, number[]> } };
+const memory = (shared.ntLog ??= { recent: new Map(), written: { browser: [], server: [] } });
 const { recent } = memory;
 
 /** Never throws, and never holds up the visitor for long. Problems with the storage itself can only be seen in Vercel's own logs. */
-export async function recordProblem({ area, message, page, device }: Omit<Problem, "id" | "at">) {
+export async function recordProblem({ area, message, page, device }: Omit<Problem, "id" | "at">, from: keyof typeof MOST = "server") {
   const text = scrub(message) || "Unknown problem", now = Date.now(), key = markKey({ area, message: text });
   console.error(`[${area}] ${text}`);
   if (getStore().kind === "none" || now - (recent.get(key) ?? 0) < QUIET) return;
-  memory.written = memory.written.filter((at) => now - at < HOUR);
-  if (memory.written.length >= MOST) return;
+  memory.written[from] = memory.written[from].filter((at) => now - at < DAY);
+  if (memory.written[from].length >= MOST[from]) return;
   if (recent.size > 500) recent.clear();
-  recent.set(key, now); memory.written.push(now);
+  recent.set(key, now); memory.written[from].push(now);
   try {
     await getStore().write(`logs/${monthOf(now)}/${now}_${randomUUID().slice(0, 8)}.json`, JSON.stringify({ area, message: text, page: page?.split(/[?#]/)[0]?.slice(0, 120), device }));
   } catch (error) {
@@ -46,8 +47,13 @@ const read = (key: string) => unstable_cache(async () => {
 /** The newest problems first. Old ones are named in `expired`, for the page to remove afterwards. */
 export async function getProblems(now: number) {
   const keys = await listKeys(), oldest = now - KEEP_DAYS * 86_400_000;
-  const entries = await Promise.all(keys.filter((key) => timeOf(key) >= oldest).slice(0, SHOWN).map(async (key) => { const entry = await read(key); return entry && { ...entry, id: key, at: new Date(timeOf(key)).toISOString() }; }));
-  return { problems: entries.filter((entry): entry is Problem => entry !== null), expired: keys.filter((key) => timeOf(key) < oldest) };
+  const shown = keys.filter((key) => timeOf(key) >= oldest).slice(0, SHOWN), problems: Problem[] = [];
+  for (let at = 0; at < shown.length; at += 20) {
+    // One that cannot be read now is left out, so that it never hides all the others.
+    const entries = await Promise.all(shown.slice(at, at + 20).map(async (key) => { const entry = await read(key).catch(() => null); return entry && { ...entry, id: key, at: new Date(timeOf(key)).toISOString() }; }));
+    problems.push(...entries.filter((entry) => entry !== null));
+  }
+  return { problems, expired: keys.filter((key) => timeOf(key) < oldest) };
 }
 /** One small file says which problems the admin has acknowledged or fixed. The entries themselves never change. */
 const MARKS = "logs/marks.json";

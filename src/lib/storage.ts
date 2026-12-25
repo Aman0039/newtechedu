@@ -30,12 +30,15 @@ function assertKey(key: string) {
 const TYPES: Record<string, string> = { ".json": "application/json", ".pdf": "application/pdf", ".webp": "image/webp" };
 const typeOf = (key: string) => TYPES[path.extname(key)] ?? "application/octet-stream";
 
+// Left alone, the storage library keeps trying for many minutes when Vercel does not answer. A visitor should not wait for that.
+const patience = (key: string) => AbortSignal.timeout(/\.(pdf|webp)$/.test(key) ? 45_000 : 6_000);
+
 const blobStore: Store = {
   kind: "blob",
   async read(key) {
     assertKey(key);
     try {
-      const result = await get(key, { access: "private", useCache: false });
+      const result = await get(key, { access: "private", useCache: false, abortSignal: patience(key) });
       if (!result || result.statusCode !== 200) return null;
       const body = Buffer.from(await new Response(result.stream).arrayBuffer());
       return { body, etag: result.blob.etag, contentType: result.blob.contentType };
@@ -46,12 +49,15 @@ const blobStore: Store = {
   },
   async write(key, body, options = {}) {
     assertKey(key);
+    const abortSignal = patience(key);
     try {
       await put(key, body, {
+        abortSignal,
         access: "private", contentType: options.contentType ?? typeOf(key), addRandomSuffix: false, cacheControlMaxAge: 60,
         ...(options.ifMatch ? { allowOverwrite: true, ifMatch: options.ifMatch } : { allowOverwrite: false }),
       });
     } catch (error) {
+      if (abortSignal.aborted) throw new Error("The storage did not answer in time");
       // A changed etag or an existing key both mean someone else wrote first.
       const current = await this.read(key).catch(() => null);
       if (current && current.etag !== options.ifMatch) throw new ConflictError();

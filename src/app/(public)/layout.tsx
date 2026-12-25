@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DoubleBack } from "@/components/site/double-back";
 import { HomeButton } from "@/components/site/home-button";
 import { Footer } from "@/components/site/footer";
 import { Navbar } from "@/components/site/navbar";
@@ -18,6 +19,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Footer />
       <HomeButton />
+      <DoubleBack />
     </>
   );
 }

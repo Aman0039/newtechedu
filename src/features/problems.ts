@@ -45,5 +45,5 @@ export function adviceFor({ area, message }: Pick<Problem, "area" | "message">) 
   if (area === "pdf") return /missing/i.test(message) ? "Open PDFs, edit this one and upload its file again." : "Download the PDF from the website yourself to see if it works now.";
   if (area === "enquiry") return "Send a test enquiry from the website. If it does not appear under Contacts, check the storage in Vercel.";
   if (area === "admin") return "Try the same change again. If it fails again, check the storage in Vercel.";
-  return "Once or twice is usually a weak connection or an old browser. If the number keeps growing, show this line to your developer.";
+  return "This is usually a weak connection or an old browser. If it keeps coming back, show this line to your developer.";
 }

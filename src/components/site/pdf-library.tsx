@@ -8,6 +8,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { requestPdfAgain } from "@/features/public-actions";
+import { historySettled } from "@/lib/back-closes";
 import { cn, formatBytes } from "@/lib/utils";
 import { DrawnMark } from "./drawn-mark";
 import { FieldError } from "./field";
@@ -36,7 +37,7 @@ export function PdfLibrary({ items, featured, children }: { items: PdfItem[]; fe
   const [pending, start] = useTransition();
   const asked = useRef<HTMLElement>(null);
 
-  const deliver = (item: PdfItem, url: string) => { setOpen(null); setDone({ id: item.id, url }); window.location.assign(url); };
+  const deliver = (item: PdfItem, url: string) => { setOpen(null); setDone({ id: item.id, url }); void historySettled().then(() => window.location.assign(url)); };
   // The buttons use aria-disabled, not disabled: a disabled button loses the keyboard, and the form gives it back to "from" when it closes.
   const ask = (item: PdfItem, from: HTMLElement) => {
     if (pending) return;

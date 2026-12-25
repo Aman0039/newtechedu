@@ -267,6 +267,25 @@ test("saving a contact and emailing it do not depend on each other", async ({ pa
   await enquire("Both Down");
   await expect(visitor.getByText("No connection. Check your internet and try again.")).toBeVisible();
 
+  // The server takes the enquiry but never answers: the email does not wait for it.
+  await visitor.unrouteAll({ behavior: "ignoreErrors" });
+  await visitor.route(block, (route) => (route.request().method() === "POST" ? new Promise<void>(() => undefined) : route.fallback()));
+  status = 200;
+  await enquire("Server Silent");
+  await expect(visitor.getByRole("heading", { name: "Enquiry sent" })).toBeVisible({ timeout: 20_000 });
+  expect(emails.at(-1)!.user_name).toBe("Server Silent");
+  // The PDF form as well: there is no PDF, but the details arrive and the visitor is told so.
+  await visitor.unrouteAll({ behavior: "ignoreErrors" });
+  await context.clearCookies({ name: "nt_pdf" });
+  await visitor.goto("/resources"); await visitor.getByRole("button", { name: /^Get the free PDF/ }).click();
+  await dialog.getByLabel("Full name").fill("Pdf Server Down"); await dialog.getByLabel("Mobile number").fill("9000055555");
+  await dialog.getByRole("button", { name: "Continue" }).click(); await dialog.getByRole("radio", { name: "CCC:" }).check();
+  await dialog.getByRole("button", { name: "Continue" }).click(); await dialog.getByRole("checkbox").check();
+  await visitor.route(block, (route) => (route.request().method() === "POST" ? route.abort() : route.fallback()));
+  await dialog.getByRole("button", { name: "Download PDF" }).click();
+  await expect(dialog.getByText("We have your details, but the PDF could not be prepared.")).toBeVisible();
+  expect(emails.at(-1)!.user_name).toBe("Pdf Server Down");
+
   await page.bringToFront(); // Chrome slows down hidden tabs
   await page.goto("/admin/leads");
   for (const name of ["Mail Down", "Pdf Mail Down"]) await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
@@ -317,9 +336,26 @@ test("problems on the website reach the Logs page without private details, and c
   await expect(pdf).toContainText("It happened again after you marked it as fixed.");
   await page.getByLabel("Part of the website").selectOption("pdf");
   await expect(page.getByText("Menu is not a function")).toHaveCount(0);
-  await page.getByRole("button", { name: "Clear logs" }).click();
+  await page.getByRole("button", { name: "Clear all logs" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("Logs cleared")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Failed for [email]")).toHaveCount(0); await expect(page.getByText("Menu is not a function")).toHaveCount(0);
+});
+
+test("Back closes an editor, but not without asking when something was typed", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/dashboard"); await page.goto("/admin/notices");
+  await page.getByRole("button", { name: "New notice" }).click();
+  await page.getByLabel("Title").fill("Half written");
+  let answer = false, asked = 0;
+  page.on("dialog", (dialog) => { asked++; void (answer ? dialog.accept() : dialog.dismiss()); });
+  await page.goBack().catch(() => undefined);
+  await expect.poll(() => asked).toBe(1);
+  await expect(page.getByLabel("Title")).toHaveValue("Half written");
+  answer = true;
+  await expect.poll(() => page.evaluate(() => !!history.state?.ntPopup)).toBe(true);
+  await page.goBack().catch(() => undefined);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL("/admin/notices");
 });

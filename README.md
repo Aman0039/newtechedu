@@ -35,7 +35,7 @@ Do these in order. Leave the certificate sheet's settings alone until the last s
    node -e "console.log(Buffer.from(require('./key.json').private_key).toString('base64'))"
    ```
    Delete `key.json` afterwards and never commit it.
-6. **Rate limits.** In Vercel > Firewall, add a rate limit for `POST` requests to `/api/certificate` and `/admin`. The app has its own limits too, but each server instance counts separately.
+6. **Rate limits.** In Vercel > Firewall, add a rate limit for `POST` requests to `/api/certificate`, `/api/log` and `/admin`. The app has its own limits too, but each server instance counts separately.
 7. **Study guide.** The Free PDFs page shows five of its pages from `public/images/guide`. If you change the guide, replace those pictures too. The PDF is not in this repo, because visitors get it through the contact form. Upload it in the admin panel under PDFs, or run `npm run pdfs` to make it on your computer.
 8. **Check a preview.** Test the certificate check, an enquiry, the PDF, and an admin notice.
 9. **Go live.** Then set the Google Sheet's general access to **Restricted**, and check one certificate again.

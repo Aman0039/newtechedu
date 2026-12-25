@@ -2,7 +2,7 @@ import { reportProblem } from "./report-problem";
 
 /**
  * Emails the visitor's details to the centre through EmailJS, from the browser. It is a second way for a contact to
- * arrive: the admin panel's copy is saved on the server, and neither one waits for or depends on the other.
+ * arrive: the admin panel's copy is saved on the server, and either one works when the other does not.
  * The four names below are the ones used in the EmailJS template.
  */
 export async function emailCentre(form: FormData, { phone, note }: { /** The number as the server tidied it. */ phone?: string; /** What was asked for, shown after the course. */ note?: string } = {}) {
@@ -20,3 +20,6 @@ export async function emailCentre(form: FormData, { phone, note }: { /** The num
     return answer.ok;
   } catch { reportProblem("email", "EmailJS could not be reached."); return false; }
 }
+
+/** What the server says about a form, or null when it cannot be reached or takes too long. Then the email is sent without waiting for it any more. */
+export const answerInTime = <T>(answer: Promise<T>) => Promise.race([answer.catch(() => null), new Promise<null>((done) => setTimeout(() => done(null), 10_000))]);

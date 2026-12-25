@@ -77,6 +77,25 @@ test("phone menu opens, moves and closes", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
 });
 
+test("the open menu fits every small screen, and its bar stands exactly on the page's bar", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of [[320, 568], [390, 844], [820, 1180], [844, 390]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/courses"); // With the notice above the bar.
+    const button = page.getByRole("button", { name: "Open menu" }), menu = page.getByRole("dialog", { name: "Menu" });
+    const before = (await button.boundingBox())!;
+    await button.click();
+    const cross = menu.getByRole("button", { name: "Close menu" });
+    await expect(cross).toBeVisible();
+    const after = (await cross.boundingBox())!;
+    expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y), `${width}x${height}`).toBeLessThan(1.5);
+    await expect(menu.getByRole("link", { name: "Courses" })).toHaveAttribute("aria-current", "page");
+    for (const name of ["Verify certificate", "Enquire now", /^Call/]) { const link = menu.getByRole("link", { name }); await link.scrollIntoViewIfNeeded(); await expect(link).toBeInViewport({ ratio: 1 }); }
+    if (width === 390) { const { violations } = await new AxeBuilder({ page }).include("dialog[open]").analyze(); expect(violations.map(({ id }) => id)).toEqual([]); }
+    await cross.click(); await expect(menu).toBeHidden(); await expect(button).toBeFocused();
+  }
+});
+
 test("the Enquire button works from another page", async ({ page }) => {
   await page.goto("/courses");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Enquire" }).click();
@@ -362,4 +381,72 @@ test("practice pages show sample questions as text, with answers to open", async
   await first.click();
   await expect(page.locator("details[open] strong").first()).toHaveText(/^[A-D]\. ./);
   expect(await page.getByText("Show the answer").count()).toBe(6);
+});
+
+test("Back closes what is open, and only then leaves the page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/courses"); await page.goto("/resources");
+  const menu = page.getByRole("dialog", { name: "Menu" }), open = page.getByRole("button", { name: "Open menu" });
+  // The test tool's own click scrolls the page to reach a bar that floats. A visitor's does not.
+  const press = async () => { const box = (await open.boundingBox())!; await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await expect(menu).toBeVisible(); };
+
+  await press();
+  await page.goBack(); await expect(menu).toBeHidden(); await expect(page).toHaveURL("/resources");
+
+  // Closed with its own button, it leaves nothing behind in the history.
+  await press(); await menu.getByRole("button", { name: "Close menu" }).click(); await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: /^Get the free PDF/ }).click();
+  const form = page.getByRole("dialog"); await expect(form.getByLabel("Full name")).toBeVisible();
+  await page.goBack(); await expect(form).toHaveCount(0); await expect(page).toHaveURL("/resources");
+  await page.goBack(); await expect(page).toHaveURL("/courses");
+
+  // A link in the menu: one Back returns to the page the menu was opened on, where it was scrolled to.
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+  await press(); await menu.getByRole("link", { name: "Notices" }).click();
+  await expect(page).toHaveURL("/notices"); await expect(menu).toBeHidden();
+  await page.goBack(); await expect(page).toHaveURL("/courses"); await expect(menu).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
+
+  // The page does not move when the menu closes.
+  await press(); await menu.getByRole("button", { name: "Close menu" }).click(); await expect(menu).toBeHidden();
+  await expect.poll(() => page.evaluate(() => [window.scrollY, !!history.state?.ntPopup])).toEqual([900, false]);
+});
+
+test("on a laptop, Back works as it always did", async ({ page }) => {
+  await page.goto("/courses"); await page.goto("/resources");
+  await page.getByRole("button", { name: /^Get the free PDF/ }).click();
+  await expect(page.getByRole("dialog").getByLabel("Full name")).toBeVisible();
+  expect(await page.evaluate(() => !!history.state?.ntPopup)).toBe(false);
+  await page.goBack(); await expect(page).toHaveURL("/courses");
+});
+
+test("two quick presses of Back open Home, and the next one leaves the website", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const follow = async (name: string, url: string) => { await page.getByRole("button", { name: "Open menu" }).click(); await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name }).click(); await expect(page).toHaveURL(url); };
+  const back = (gap?: number) => page.evaluate((gap) => { history.back(); if (gap) setTimeout(() => history.back(), gap); }, gap);
+  const hint = page.getByText("Press Back again to exit");
+  await page.goto("/courses"); await page.goto("/resources"); // Two pages that were loaded whole, then three through the menu.
+  await follow("Notices", "/notices"); await follow("Practice", "/practice"); await follow("Verify certificate", "/verify-certificate");
+
+  await back(); await expect(page).toHaveURL("/practice");
+  await page.waitForTimeout(800); // Two slow presses are two pages back, as always.
+  await back(); await expect(page).toHaveURL("/notices"); await expect(hint).toHaveCount(0);
+  await follow("Practice", "/practice");
+
+  await back(200);
+  await expect(page).toHaveURL("/"); await expect(hint).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn computers by using them.");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await page.evaluate(() => (window as unknown as { navigation: { currentEntry: { index: number } } }).navigation.currentEntry.index)).toBe(0);
+  await expect(hint).toHaveCount(0); // It goes away by itself.
+  await page.goBack(); expect(page.url()).toBe("about:blank");
+});
+
+test("a page that was reloaded with the menu open needs only one Back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/courses"); await page.goto("/notices");
+  await page.getByRole("button", { name: "Open menu" }).click(); await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!history.state?.ntPopup)).toBe(false);
+  await page.goBack(); await expect(page).toHaveURL("/courses");
 });

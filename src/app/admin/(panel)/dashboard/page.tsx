@@ -31,7 +31,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
   // eslint-disable-next-line react-hooks/purity -- rendered per request on the server, so "now" is the request time
   const now = Date.now();
   const report = buildReport(await readEvents(now - (days * 2 + 1) * 86_400_000, now + 1000), days, now);
-  const [leads, newest, resources, problems] = await Promise.all([getLeadsSince(report.from), getRecentLeads(5), resourcesDoc.fresh(), countNewProblems(now, 7)]);
+  const [leads, newest, resources, problems] = await Promise.all([getLeadsSince(report.from), getRecentLeads(5), resourcesDoc.fresh(), countNewProblems(now, 7).catch(() => 0)]);
   const { current, previous, daily } = report;
   const score = current.averageScore, before = previous.averageScore;
   const waiting = leads.filter((lead) => lead.status === "new").length;

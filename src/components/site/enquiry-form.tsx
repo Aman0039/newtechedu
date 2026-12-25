@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sendEnquiry } from "@/features/public-actions";
 import { site, telLink } from "@/features/site";
-import { emailCentre } from "@/lib/email-centre";
+import { answerInTime, emailCentre } from "@/lib/email-centre";
 import { reportProblem } from "@/lib/report-problem";
 import { CourseChoice } from "./course-choice";
 import { DrawnMark } from "./drawn-mark";
@@ -29,7 +29,7 @@ export function EnquiryForm({ course }: { /** Already chosen, on that course's o
     if (step === 0) { const found = contactErrors(data); if (Object.keys(found).length) setErrors(found); else go(1); return; }
     start(async () => {
       setErrors({});
-      const result = await sendEnquiry(data).catch(() => null); // null: the server could not be reached.
+      const result = await answerInTime(sendEnquiry(data)); // null: the server could not be reached.
       if (result && !result.ok) { setError(result.error); fail(result.fieldErrors, [["name", "phone", "email"], ["course"]]); return; }
       const emailed = data.get("website") ? Promise.resolve(false) : emailCentre(data, { phone: result?.data.phone });
       // Saved for the admin panel is enough. If that failed, the email alone is enough too. Only when both fail is it an error.

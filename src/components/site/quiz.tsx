@@ -114,7 +114,7 @@ export function Quiz({ topic, questions, others, art, samples }: { topic: { slug
   );
 
   if (finished) return (
-    <div ref={panel} className="relative -scroll-mt-6 [&_h1]:outline-none">
+    <div ref={panel} className="relative -scroll-mt-4 lg:-scroll-mt-6 [&_h1]:outline-none">
       {topLink}
       <PageHeader title={`You got ${score} of ${ids.length} right`} visual={<AnswerSheet marks={marks} />}>
         <p>{score === ids.length ? "A perfect score. Try another topic next." : score / ids.length >= 0.6 ? "Good work. Read the ones you missed, then try again." : "Every test helps you remember more. Read the answers below, then try again."}</p>
