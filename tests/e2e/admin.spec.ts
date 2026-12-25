@@ -210,7 +210,7 @@ test("admin screens are accessible on phone and desktop, light and dark", async 
   for (const theme of ["Dark mode", "Light mode"]) {
     await page.setViewportSize({ width: 1366, height: 850 });
     await page.goto("/admin/dashboard"); await page.getByRole("button", { name: theme }).click();
-    for (const name of ["dashboard", "leads", "notices", "questions", "resources", "profile"]) for (const width of [390, 1366]) {
+    for (const name of ["dashboard", "leads", "notices", "questions", "resources", "profile", "logs"]) for (const width of [390, 1366]) {
       await page.setViewportSize({ width, height: 850 });
       await page.goto(`/admin/${name}`);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} ${width}`).toBeLessThanOrEqual(0);
@@ -221,4 +221,105 @@ test("admin screens are accessible on phone and desktop, light and dark", async 
     await expect(page.getByRole("dialog")).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map((item) => `details ${theme} ${item.id}`)).toEqual([]);
   }
+});
+
+test("saving a contact and emailing it do not depend on each other", async ({ page, context }) => {
+  test.slow(); // Three forms, start to finish.
+  const emails: Record<string, string>[] = []; let status = 412;
+  await context.route(/api\.emailjs\.com/, (route) => {
+    if (route.request().method() === "POST") emails.push((route.request().postDataJSON() as { template_params: Record<string, string> }).template_params);
+    return route.fulfill({ status, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: status === 200 ? "OK" : "Gmail_API: Invalid grant" });
+  });
+  const visitor = await context.newPage();
+  const enquire = async (name: string) => {
+    await visitor.goto("about:blank"); await visitor.goto("/courses/dca#enquire"); // A fresh form each time.
+    await visitor.getByLabel("Full name").fill(name); await visitor.getByLabel("Mobile number").fill("+91 90000 33333");
+    await visitor.getByRole("button", { name: "Continue" }).click();
+    await visitor.getByRole("button", { name: "Send enquiry" }).click();
+  };
+
+  // The email fails: the visitor is told it was sent, because the admin panel has it.
+  await enquire("Mail Down");
+  await expect(visitor.getByRole("heading", { name: "Enquiry sent" })).toBeVisible();
+  await expect.poll(() => emails.length).toBe(1);
+  expect(emails[0]).toEqual({ user_name: "Mail Down", user_email: "", user_phone: "+919000033333", course_name: "DCA" });
+
+  // The PDF form does the same, and its email says which PDF was asked for.
+  await visitor.goto("/resources");
+  await visitor.getByRole("button", { name: /^Get the free PDF/ }).click();
+  const dialog = visitor.getByRole("dialog");
+  await dialog.getByLabel("Full name").fill("Pdf Mail Down"); await dialog.getByLabel("Mobile number").fill("9000044444");
+  await dialog.getByRole("button", { name: "Continue" }).click(); await dialog.getByRole("radio", { name: "CCC:" }).check();
+  await dialog.getByRole("button", { name: "Continue" }).click(); await dialog.getByRole("checkbox").check();
+  const download = visitor.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Download PDF" }).click();
+  await download;
+  await expect.poll(() => emails.at(-1)?.course_name).toMatch(/^CCC \(asked for the PDF: .+\)$/);
+
+  // Saving fails: the email alone is enough. Both fail: the visitor is told.
+  const block = (url: URL) => !url.host.includes("emailjs");
+  await visitor.route(block, (route) => (route.request().method() === "POST" ? route.abort() : route.fallback()));
+  status = 200;
+  await enquire("Saving Down");
+  await expect(visitor.getByRole("heading", { name: "Enquiry sent" })).toBeVisible();
+  expect(emails.at(-1)!.user_name).toBe("Saving Down");
+  status = 412;
+  await enquire("Both Down");
+  await expect(visitor.getByText("No connection. Check your internet and try again.")).toBeVisible();
+
+  await page.bringToFront(); // Chrome slows down hidden tabs
+  await page.goto("/admin/leads");
+  for (const name of ["Mail Down", "Pdf Mail Down"]) await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+  for (const name of ["Saving Down", "Both Down"]) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+
+  // The Logs page says why, and what to do.
+  await page.goto("/admin/logs");
+  const line = page.getByRole("listitem").filter({ hasText: "EmailJS did not send an email (412): Gmail_API: Invalid grant" });
+  await expect(line).toContainText("reconnect the account");
+});
+
+test("problems on the website reach the Logs page without private details, and can be cleared", async ({ page, context, request, baseURL }) => {
+  const send = (data: object, origin = baseURL!) => request.post("/api/log", { data, headers: { origin, "x-forwarded-for": "10.9.8.7" } });
+  expect((await send({ area: "website", message: "x" }, "https://evil.example")).status()).toBe(403);
+  expect((await send({ area: "signin", message: "made up" })).status()).toBe(400); // Browsers may not write about sign-in.
+  expect((await send({ area: "website", message: "x".repeat(501) })).status()).toBe(400);
+  expect((await send({ area: "pdf", message: "Failed for asha@example.com on +91 98765 43210", page: "/resources", device: "Phone" })).status()).toBe(204);
+  const visitor = await context.newPage();
+  await visitor.goto("/terms");
+  const told = visitor.waitForResponse("**/api/log");
+  await visitor.evaluate(() => {
+    window.dispatchEvent(new ErrorEvent("error", { message: "Extension trouble", filename: "chrome-extension://abc/x.js" }));
+    window.dispatchEvent(new ErrorEvent("error", { message: "Menu is not a function", filename: `${location.origin}/_next/static/x.js` }));
+  });
+  expect((await told).status()).toBe(204);
+
+  await page.bringToFront();
+  await page.goto("/admin/dashboard"); await page.getByRole("link", { name: "See the logs" }).click();
+  await expect(page).toHaveURL("/admin/logs");
+  await expect(page.getByText("Failed for [email] on [number]")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Menu is not a function" })).toContainText("Page /terms, Computer");
+  await expect(page.getByText("Extension trouble")).toHaveCount(0);
+  await expect(page.getByText("98765")).toHaveCount(0);
+
+  // Acknowledged stays on the list, fixed leaves it, and a problem that happens again comes back.
+  const pdf = page.getByRole("listitem").filter({ hasText: "Failed for [email]" }), menu = page.getByRole("listitem").filter({ hasText: "Menu is not a function" });
+  await menu.getByRole("button", { name: "Acknowledge" }).click();
+  await expect(menu).toContainText("Acknowledged");
+  await expect(menu.getByRole("button", { name: "Acknowledge" })).toHaveCount(0);
+  await pdf.getByRole("button", { name: "Fixed" }).click();
+  await expect(pdf).toHaveCount(0);
+  await page.reload();
+  await expect(menu).toContainText("Acknowledged"); await expect(pdf).toHaveCount(0);
+  await page.getByLabel("Status").selectOption("fixed");
+  await expect(pdf.getByRole("button", { name: "Reopen" })).toBeVisible(); await expect(menu).toHaveCount(0);
+  expect((await send({ area: "pdf", message: "Failed for ravi@example.com on 9876543210", page: "/resources" })).status()).toBe(204);
+  await page.reload();
+  await expect(pdf).toContainText("It happened again after you marked it as fixed.");
+  await page.getByLabel("Part of the website").selectOption("pdf");
+  await expect(page.getByText("Menu is not a function")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear logs" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("Logs cleared")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Failed for [email]")).toHaveCount(0); await expect(page.getByText("Menu is not a function")).toHaveCount(0);
 });

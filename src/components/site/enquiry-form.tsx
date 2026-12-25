@@ -5,23 +5,12 @@ import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sendEnquiry } from "@/features/public-actions";
 import { site, telLink } from "@/features/site";
+import { emailCentre } from "@/lib/email-centre";
+import { reportProblem } from "@/lib/report-problem";
 import { CourseChoice } from "./course-choice";
 import { DrawnMark } from "./drawn-mark";
 import { FieldError, Honeypot, TextField } from "./field";
 import { contactErrors, FormSteps, useFormSteps } from "./form-steps";
-
-/** Emails the centre. The server has already kept a copy, so this is a notification. */
-async function emailCopy(form: FormData, phone: string) {
-  const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-  const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-  const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-  if (!service || !template || !publicKey) return false;
-  try {
-    const { default: emailjs } = await import("@emailjs/browser");
-    await emailjs.send(service, template, { user_name: form.get("name"), user_email: form.get("email") || "Not given", user_phone: phone, course_name: form.get("course") }, publicKey);
-    return true;
-  } catch { return false; }
-}
 
 /** The message is much shorter than the form, so without this a phone would be left looking at the footer. */
 const arrive = (message: HTMLElement | null) => { message?.focus({ preventScroll: true }); message?.scrollIntoView({ block: "center" }); };
@@ -40,10 +29,11 @@ export function EnquiryForm({ course }: { /** Already chosen, on that course's o
     if (step === 0) { const found = contactErrors(data); if (Object.keys(found).length) setErrors(found); else go(1); return; }
     start(async () => {
       setErrors({});
-      const result = await sendEnquiry(data).catch(() => ({ ok: false as const, error: "No connection. Check your internet and try again.", fieldErrors: undefined }));
-      if (!result.ok) { setError(result.error); fail(result.fieldErrors, [["name", "phone", "email"], ["course"]]); return; }
-      const emailed = data.get("website") ? true : await emailCopy(data, result.data.phone);
-      if (!result.data.saved && !emailed) { setError("Your enquiry could not be sent. Please try again, or call us."); return; }
+      const result = await sendEnquiry(data).catch(() => null); // null: the server could not be reached.
+      if (result && !result.ok) { setError(result.error); fail(result.fieldErrors, [["name", "phone", "email"], ["course"]]); return; }
+      const emailed = data.get("website") ? Promise.resolve(false) : emailCentre(data, { phone: result?.data.phone });
+      // Saved for the admin panel is enough. If that failed, the email alone is enough too. Only when both fail is it an error.
+      if (!result?.data.saved && !(await emailed)) { reportProblem("enquiry", "An enquiry was lost: it could not be saved or emailed."); setError(result ? "Your enquiry could not be sent. Please try again, or call us." : "No connection. Check your internet and try again."); return; }
       setSent(true);
     });
   };

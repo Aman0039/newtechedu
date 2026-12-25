@@ -12,7 +12,9 @@ import { ConflictError, getStore, StorageUnavailableError } from "@/lib/storage"
 import { slugify } from "@/lib/utils";
 import { noticesDoc, profileDoc, questionsDoc, resourcesDoc } from "./content";
 import { deleteLead, setLeadStatus } from "./leads";
+import { clearProblems, markProblem, messageOf, recordProblem } from "./logs";
 import { inspectPdf } from "./pdf-files";
+import { areas, markStates, type Area, type MarkState } from "./problems";
 import { topicSlugs } from "./topics";
 
 class UserError extends Error {}
@@ -25,20 +27,20 @@ async function asAdmin<T>(work: () => Promise<T>): Promise<ActionResult<T>> {
   } catch (error) {
     if (error instanceof z.ZodError) return invalid(error);
     if (error instanceof UserError || error instanceof ConflictError || error instanceof StorageUnavailableError) return { ok: false, error: error.message };
-    console.error("Admin action failed", error);
+    await recordProblem({ area: "admin", message: `A change could not be saved: ${messageOf(error)}` });
     return { ok: false, error: "This could not be saved. Please try again." };
   }
 }
 
 export async function signIn(form: FormData): Promise<ActionResult> {
-  if (!(await allowRequest("login", 8, 600))) return { ok: false, error: "Too many attempts. Please wait 10 minutes and try again." };
+  if (!(await allowRequest("login", 8, 600))) { await recordProblem({ area: "signin", message: "Sign-in was blocked for 10 minutes after too many attempts." }); return { ok: false, error: "Too many attempts. Please wait 10 minutes and try again." }; }
   const username = String(form.get("username") ?? "").trim().slice(0, 100);
   const password = String(form.get("password") ?? "").slice(0, 200);
   try {
     if (!(await checkCredentials(username, password))) return { ok: false, error: "The username or password is not correct." };
     await startSession();
   } catch (error) {
-    console.error("Sign-in is not configured", error instanceof Error ? error.message : "unknown error");
+    await recordProblem({ area: "signin", message: `Sign-in is not set up: ${messageOf(error)}` });
     return { ok: false, error: "Sign-in is not set up yet. Check the admin settings on the server." };
   }
   return { ok: true, data: undefined };
@@ -150,4 +152,11 @@ export async function changeLeadStatus(id: string, status: string) {
 }
 export async function removeLead(id: string) {
   return asAdmin(() => deleteLead(String(id)));
+}
+const markInput = z.object({ area: z.enum(Object.keys(areas) as [Area, ...Area[]]), message: z.string().min(1).max(300), state: z.enum(markStates), seen: z.number().int().positive() });
+export async function markLog(input: { area: Area; message: string; state: MarkState; seen: number }) {
+  return asAdmin(() => { const { state, seen, ...problem } = markInput.parse(input); return markProblem(problem, state, seen); });
+}
+export async function clearLogs(upTo: number) {
+  return asAdmin(() => clearProblems(z.number().int().parse(upTo)));
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
+import { messageOf, recordProblem } from "@/features/logs";
 import { isAdmin } from "@/lib/auth";
 import { MAX_PHOTO_BYTES, PHOTO } from "@/lib/constants";
 import { isSameOrigin } from "@/lib/request";
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
   try {
     await getStore().write(`files/images/${id}.webp`, photo);
   } catch (error) {
+    await recordProblem({ area: "admin", message: `A photo could not be saved: ${messageOf(error)}` });
     return Response.json({ error: error instanceof Error ? error.message : "The photo could not be saved." }, { status: 503 });
   }
   return Response.json({ photo: `/media/${id}.webp` });

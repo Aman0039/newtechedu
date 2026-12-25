@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { messageOf, recordProblem } from "@/features/logs";
 import { inspectPdf } from "@/features/pdf-files";
 import { isAdmin } from "@/lib/auth";
 import { MAX_PDF_BYTES } from "@/lib/constants";
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
         },
       }));
     } catch (error) {
+      await recordProblem({ area: "admin", message: `A PDF could not be uploaded: ${messageOf(error)}` });
       return Response.json({ error: error instanceof Error ? error.message : "Upload failed" }, { status: 400 });
     }
   }

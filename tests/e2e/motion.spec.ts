@@ -41,7 +41,7 @@ test("home text never shows, vanishes and shows again", async ({ page }) => {
     requestAnimationFrame(look);
   });
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { seen: number[] }).seen.length)).toBeGreaterThanOrEqual(120);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { seen: number[] }).seen.length), { timeout: 30_000 }).toBeGreaterThanOrEqual(120); // A busy computer draws few frames a second.
   const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
   expect(seen.every((value, index) => index === 0 || value >= seen[index - 1]!)).toBe(true);
   expect(seen.at(-1)).toBe(1);

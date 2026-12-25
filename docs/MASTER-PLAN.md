@@ -41,6 +41,7 @@ Status: for approval. No application code has been changed yet.
 |---|---|---|
 | `/` | Everyone | Home |
 | `/courses` | Everyone | Course list (same URL as today) |
+| `/courses/[slug]` | Everyone | One page for each of the 8 courses, with its own enquiry form |
 | `/verify-certificate` | Everyone | Certificate check (same URL as today) |
 | `/notices`, `/notices/[slug]` | Everyone | Published notices |
 | `/practice`, `/practice/[topic]` | Everyone | MCQ topics and test |
@@ -303,3 +304,11 @@ Each phase ends with a working preview link for your approval.
 - A home button that jumps to the top of the page was added to public pages.
 - React Bits Folder, Stepper, Animated List and Count Up, and the GSAP Flip effect, were not used. They needed extra packages or added little; GSAP does the counting.
 - The dashboard chart is drawn directly, without a chart library.
+
+## Speed and search
+
+- **Script only where it is needed.** Fades, the hero line and the notice board use the browser's own animation. GSAP loads for the internet journey when the visitor scrolls near it, and on the admin login.
+- **Course drawings** below the first screen come from `/art/<course>.svg` when the visitor comes near.
+- **Search facts** are in `src/lib/seo.tsx`: the organisation, page trail, courses and notices. They must only repeat what the page itself says.
+- **Sharing pictures** come from `src/lib/share-image.tsx`, one for each main page, course and practice topic.
+- **A new course** needs an entry in `src/features/courses.ts`, a sentence for each new topic in `src/features/course-topics.ts`, and a drawing. Its page, sitemap line and sharing picture then follow by themselves.

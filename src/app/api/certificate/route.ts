@@ -1,4 +1,5 @@
 import { cleanNumber, findCertificate } from "@/features/certificates";
+import { messageOf, recordProblem } from "@/features/logs";
 import { allowRequest, isSameOrigin } from "@/lib/request";
 
 export async function POST(request: Request) {
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
     const certificate = await findCertificate(number);
     return Response.json(certificate ? { status: "verified", certificate } : { status: "not-found" }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Certificate lookup failed", error instanceof Error ? error.message : "unknown error");
+    await recordProblem({ area: "certificate", message: `A certificate could not be checked: ${messageOf(error)}`, page: "/verify-certificate" });
     return Response.json({ status: "unavailable" }, { status: 503 });
   }
 }

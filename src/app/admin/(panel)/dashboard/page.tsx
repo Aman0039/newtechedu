@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, Download, FileDown, Gauge, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Download, FileDown, Gauge, MessageCircle, Phone, ScrollText } from "lucide-react";
 import { DrillButton, DrillDown } from "@/components/admin/drill";
 import { Card, CompactBars, Meter, Quiet, RankedBars, rowClass, Scores, Spark, Tile } from "@/components/admin/dashboard-parts";
 import { Donut } from "@/components/admin/donut";
@@ -13,6 +13,7 @@ import { courseNames } from "@/features/courses";
 import { stageOf, stages, tally } from "@/features/drill";
 import { readEvents } from "@/features/events";
 import { getLeadsSince, getRecentLeads } from "@/features/leads";
+import { countNewProblems } from "@/features/logs";
 import { topics } from "@/features/topics";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatDateTime } from "@/lib/utils";
@@ -30,7 +31,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
   // eslint-disable-next-line react-hooks/purity -- rendered per request on the server, so "now" is the request time
   const now = Date.now();
   const report = buildReport(await readEvents(now - (days * 2 + 1) * 86_400_000, now + 1000), days, now);
-  const [leads, newest, resources] = await Promise.all([getLeadsSince(report.from), getRecentLeads(5), resourcesDoc.fresh()]);
+  const [leads, newest, resources, problems] = await Promise.all([getLeadsSince(report.from), getRecentLeads(5), resourcesDoc.fresh(), countNewProblems(now, 7)]);
   const { current, previous, daily } = report;
   const score = current.averageScore, before = previous.averageScore;
   const waiting = leads.filter((lead) => lead.status === "new").length;
@@ -49,6 +50,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
     <DrillDown events={report.events} people={people} pdfs={titles} period={period}>
       <AdminHeader title="Dashboard"><nav aria-label="Period" className="flex gap-1 rounded-xl bg-secondary p-1">{RANGES.map((range) => <Link key={range} href={`/admin/dashboard?days=${range}`} scroll={false} aria-current={range === days ? "true" : undefined} className="flex min-h-10 items-center rounded-lg px-4 font-semibold text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:bg-card aria-[current=true]:text-foreground aria-[current=true]:shadow-xs">{range} days</Link>)}</nav></AdminHeader>
       <p className="-mt-3 mb-6 text-muted-foreground lg:-mt-5">{period}. Choose any part of a chart to see what is behind it.</p>
+      {problems > 0 && <p className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border-2 border-notice p-4"><span><strong>Something went wrong on the website.</strong> {problems === 1 ? "1 new problem" : `${problems} new problems`} in the last 7 days.</span><Link href="/admin/logs" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline">See the logs<ArrowRight className="size-4" aria-hidden="true" /></Link></p>}
 
       <dl className="grid gap-3 min-[340px]:grid-cols-2 sm:gap-5 xl:grid-cols-4">
         {counts.map(({ key, label, icon }) => <Tile key={key} filter={{ title: label, type: key }} icon={icon} label={label} value={current[key]} colour={`var(--series-${key})`} change={current[key] - previous[key]} note={against(current[key], previous[key], days)}><Spark id={`spark-${key}`} colour={`var(--series-${key})`} values={daily.map((entry) => entry[key])} /></Tile>)}
@@ -81,7 +83,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
             </li>))}</ul> : <Quiet>New enquiries and PDF requests will appear here.</Quiet>}
         </Card>
         <div className="grid content-start gap-5 lg:max-xl:col-span-2 xl:grid-rows-[1fr_auto]"><Card title="Most requested PDFs">{report.topPdfs.length ? <RankedBars rows={report.topPdfs.map((pdf) => ({ name: titles[pdf.id] ?? "Deleted PDF", count: pdf.count, filter: { title: titles[pdf.id] ?? "Deleted PDF", type: "pdf" as const, subject: pdf.id } }))} /> : <Quiet>Requests will appear here after the first download.</Quiet>}</Card>
-          <Card title="Keep a copy" note="A backup holds all content and contacts."><Button asChild variant="outline" className="mt-4 w-full"><a href="/api/admin/backup"><Download />Download a backup</a></Button><p className="mt-4 text-sm text-muted-foreground">Page visits are counted by Vercel. You find them in your Vercel project under Analytics.</p></Card></div>
+          <Card title="Keep a copy" note="A backup holds all content and contacts."><Button asChild variant="outline" className="mt-4 w-full"><a href="/api/admin/backup"><Download />Download a backup</a></Button><Button asChild variant="outline" className="mt-3 w-full lg:hidden"><Link href="/admin/logs"><ScrollText />Open the logs</Link></Button><p className="mt-4 text-sm text-muted-foreground">Page visits are counted by Vercel. You find them in your Vercel project under Analytics.</p></Card></div>
       </div>
     </DrillDown>
   );

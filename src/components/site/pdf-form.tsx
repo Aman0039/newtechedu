@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { requestPdf } from "@/features/public-actions";
+import { emailCentre } from "@/lib/email-centre";
+import { reportProblem } from "@/lib/report-problem";
 import { cn } from "@/lib/utils";
 import { CourseChoice } from "./course-choice";
 import { FieldError, Honeypot, TextField } from "./field";
@@ -41,8 +43,15 @@ export function PdfForm({ id, title, onReady, onBusy }: { id: string; title: str
     start(async () => {
       setError(""); setErrors({});
       const result = await requestPdf(data).catch(() => ({ ok: false as const, error: "No connection. Check your internet and try again.", fieldErrors: undefined }));
+      if (result.ok) {
+        const { url, saved, phone } = result.data;
+        const emailed = emailCentre(data, { phone, note: `asked for the PDF: ${title}` });
+        const arrived = saved || (await emailed); // Either way is enough, as in the enquiry form.
+        onBusy(false);
+        if (arrived) onReady(url); else { reportProblem("pdf", "A PDF request was lost: it could not be saved or emailed."); setError("We could not save your details. Please try again, or call us."); }
+        return;
+      }
       onBusy(false);
-      if (result.ok) { onReady(result.data.url); return; }
       setError(result.error); fail(result.fieldErrors, [["name", "phone"], ["course"]]);
     });
   };

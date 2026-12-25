@@ -25,7 +25,7 @@
 | 3 | **Practice** | Heading and text | A stack of real question cards on a dark desk. Answer the top one and it flies away to show the next | React Bits **Stack** (Motion) |
 | 4 | **One practice topic** | Heading and two buttons | The topic's own drawing, a sliding choice of 10 or 20 questions, and one clear Start button | React Bits **RubberSegment** (Motion) |
 | 5 | **Free PDFs** | Drawn cover | The guide's real pages come forward one after another, so visitors see what they will get | React Bits **CardSwap** |
-| 6 | **Notices** | Heading and text | A station departure board that flips to the newest notice and its date | React Bits **SplitFlapText** |
+| 6 | **Notices** | Heading and text | A station departure board that flips to the newest notice and its date | Own CSS tiles (React Bits SplitFlapText was too heavy for phones) |
 | 7 | **Verify certificate** | New sample beside the form | The sample stays still and lifts a little under the pointer. A scan line crosses it while the number is checked, then the finished dialog opens | GSAP |
 | 8 | **One notice** | Text | A large calendar date beside the title. Calm, because people came to read | shadcn |
 | 9 | **Privacy, Terms** | Text | Clean reading layout with a contents list. No effects | shadcn |

@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { cache } from "react";
 import { unstable_cache, updateTag } from "next/cache";
 import { getStore, readDoc, updateDoc } from "@/lib/storage";
 import { leadSchema, type Lead } from "@/lib/schemas";
@@ -20,8 +21,9 @@ export async function saveLead(input: Omit<Lead, "id" | "createdAt" | "status">)
   return lead;
 }
 
-const listLeadIds = async () =>
-  (await getStore().list("leads/")).map((key) => key.split("/").pop()!.replace(/\.json$/, "")).filter((id) => LEAD_ID.test(id)).sort().reverse();
+/** Once per page: listing files is what the free storage plan counts most strictly. */
+const listLeadIds = cache(async () =>
+  (await getStore().list("leads/")).map((key) => key.split("/").pop()!.replace(/\.json$/, "")).filter((id) => LEAD_ID.test(id)).sort().reverse());
 
 const tagOf = (id: string) => `lead:${id}`;
 

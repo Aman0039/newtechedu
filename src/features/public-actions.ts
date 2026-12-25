@@ -8,11 +8,12 @@ import { readToken, signToken } from "@/lib/tokens";
 import { getPublicResources } from "./content";
 import { recordEvent } from "./events";
 import { saveLead } from "./leads";
+import { messageOf, recordProblem } from "./logs";
 
 const TOO_MANY = { ok: false, error: "Too many attempts. Please wait a few minutes and try again." } as const;
 const NOT_SAVED = { ok: false, error: "We could not save your details. Please try again, or call us." } as const;
 
-/** `saved: false` tells the form to rely on the email copy alone. */
+/** The browser also emails every contact (lib/email-centre.ts). `saved: false` tells the form that the email is the only copy. */
 export async function sendEnquiry(form: FormData): Promise<ActionResult<{ saved: boolean; phone: string }>> {
   const parsed = enquirySchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return invalid(parsed.error);
@@ -22,7 +23,7 @@ export async function sendEnquiry(form: FormData): Promise<ActionResult<{ saved:
   try {
     await saveLead({ kind: "enquiry", ...input });
   } catch (error) {
-    console.error("Enquiry not saved", error instanceof Error ? error.message : "unknown error");
+    await recordProblem({ area: "enquiry", message: `An enquiry could not be saved: ${messageOf(error)}` });
     return { ok: true, data: { saved: false, phone: input.phone } };
   }
   await recordEvent({ type: "enquiry", subject: "site", score: 0, total: 0 });
@@ -34,7 +35,7 @@ async function linkFor(resourceId: string) {
   return `/api/download?token=${await signToken("pdf-download", { resource: resourceId }, "10m")}`;
 }
 
-export async function requestPdf(form: FormData): Promise<ActionResult<{ url: string }>> {
+export async function requestPdf(form: FormData): Promise<ActionResult<{ url: string; saved: boolean; phone: string }>> {
   const parsed = pdfRequestSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return invalid(parsed.error);
   if (!(await allowRequest("pdf", 10, 600))) return TOO_MANY;
@@ -42,14 +43,16 @@ export async function requestPdf(form: FormData): Promise<ActionResult<{ url: st
   const resource = (await getPublicResources()).find((item) => item.id === resourceId);
   if (!resource) return { ok: false, error: "This PDF is no longer available." };
   if (website) return NOT_SAVED;
+  let saved = true;
   try {
     await saveLead({ kind: "pdf", name, phone, email, course, resourceTitle: resource.title });
   } catch (error) {
-    console.error("PDF request not saved", error instanceof Error ? error.message : "unknown error");
-    return NOT_SAVED;
+    await recordProblem({ area: "pdf", message: `A PDF request could not be saved: ${messageOf(error)}` });
+    saved = false;
   }
-  (await cookies()).set(PDF_ACCESS_COOKIE, await signToken("pdf-access", {}, "7d"), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 7 * 86400 });
-  return { ok: true, data: { url: await linkFor(resource.id) } };
+  // Only a saved contact opens the PDFs for 7 days. Otherwise the form is asked for again next time.
+  if (saved) (await cookies()).set(PDF_ACCESS_COOKIE, await signToken("pdf-access", {}, "7d"), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 7 * 86400 });
+  return { ok: true, data: { url: await linkFor(resource.id), saved, phone } };
 }
 
 /** For visitors who already gave their details on this device in the last 7 days. */

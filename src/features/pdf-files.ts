@@ -7,7 +7,7 @@ import type { Resource } from "@/lib/schemas";
 /** Starter PDFs ship with the code ("seed/name.pdf"); uploads live in the private store. */
 export async function readPdf(resource: Resource): Promise<Buffer | null> {
   const seed = /^seed\/([a-z0-9-]+\.pdf)$/.exec(resource.file)?.[1];
-  if (seed) return readFile(path.join(process.cwd(), "content", "pdfs", seed));
+  if (seed) return readFile(path.join(process.cwd(), "content", "pdfs", seed)).catch(() => null); // Not every copy of the code has the PDF.
   return (await getStore().read(resource.file))?.body ?? null;
 }
 

@@ -7,6 +7,7 @@ import { cleanNumber, formatIssueDate, maskName, pickCertificate } from "@/featu
 import { drill, type Person } from "@/features/drill";
 import { courses, goals } from "@/features/courses";
 import { topicNotes } from "@/features/course-topics";
+import { adviceFor, areas, groupProblems, scrub, type Area } from "@/features/problems";
 import { topicSlugs } from "@/features/topics";
 import { condense, niceMax, smoothLine } from "@/lib/chart";
 import { enquirySchema, phoneSchema, questionInput } from "@/lib/schemas";
@@ -101,4 +102,19 @@ test("every course page has all its words", () => {
   for (const course of courses) for (const topic of course.topics) expect(topicNotes[topic], `${course.name}: ${topic}`).toBeTruthy();
   for (const goal of goals) for (const name of goal.courses) expect(courses.some((course) => course.name === name), name).toBe(true);
   expect(new Set(courses.map((course) => course.slug)).size).toBe(courses.length);
+});
+
+test("logs keep the problem and drop what a visitor typed", () => {
+  expect(scrub("Bad value  asha.k@mail.in, +91 98765-43210 at https://x.in/a?token=abcdef")).toBe("Bad value [email], [number] at https://x.in/a?…");
+  expect(scrub(`key ${"a1".repeat(20)}`)).toBe("key [hidden]");
+  expect(scrub("EmailJS did not send an email (412): Gmail_API: Invalid grant")).toBe("EmailJS did not send an email (412): Gmail_API: Invalid grant");
+  const entry = (at: string, message: string) => ({ id: at, at, area: "email" as const, message });
+  const groups = groupProblems([entry("2026-12-25T03", "a"), entry("2026-12-25T02", "b"), entry("2026-12-25T01", "a")]);
+  expect(groups.map(({ message, times, at, first }) => [message, times, at, first])).toEqual([["a", 2, "2026-12-25T03", "2026-12-25T01"], ["b", 1, "2026-12-25T02", "2026-12-25T02"]]);
+  const at = (iso: string) => Date.parse(iso), day = "2026-12-25T0", seen = (state: "acknowledged" | "fixed", hour: number) => groupProblems([entry(`${day}3:00:00Z`, "a"), entry(`${day}1:00:00Z`, "a")], { "email|a": { state, at: at(`${day}${hour}:00:00Z`) } })[0]!;
+  expect(seen("fixed", 4)).toMatchObject({ state: "fixed", back: false });
+  expect(seen("fixed", 2)).toMatchObject({ state: "new", back: true }); // It happened again after it was marked as fixed.
+  expect(seen("acknowledged", 2)).toMatchObject({ state: "acknowledged", times: 2 });
+  for (const area of Object.keys(areas) as Area[]) expect(adviceFor({ area, message: "anything" }).length, area).toBeGreaterThan(20);
+  expect(adviceFor({ area: "email", message: "(412): Gmail_API: Invalid grant" })).toContain("reconnect");
 });

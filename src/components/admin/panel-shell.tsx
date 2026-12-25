@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ExternalLink, FileText, KeyRound, LayoutDashboard, ListChecks, LogOut, Megaphone, Moon, Sun, UserRound, UsersRound } from "lucide-react";
+import { ExternalLink, FileText, KeyRound, LayoutDashboard, ListChecks, LogOut, Megaphone, Moon, ScrollText, Sun, UserRound, UsersRound } from "lucide-react";
 import { Logo } from "@/components/site/logo";
 import { signOut } from "@/features/admin-actions";
 
@@ -33,6 +33,7 @@ export function PanelShell({ children, initialTheme, storageMissing }: { childre
         <div className="flex lg:mt-auto lg:flex-col lg:gap-1">
           <a href="/" target="_blank" className={tool}><ExternalLink className="size-5" aria-hidden="true" /><span className="max-lg:sr-only">View website</span></a>
           <button type="button" onClick={toggle} className={tool}>{theme === "dark" ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}<span className="max-lg:sr-only">{theme === "dark" ? "Light mode" : "Dark mode"}</span></button>
+          <Link href="/admin/logs" aria-current={pathname === "/admin/logs" ? "page" : undefined} className={`${tool} max-lg:hidden aria-[current=page]:text-signal lg:aria-[current=page]:bg-white/10`}><ScrollText className="size-5" aria-hidden="true" />Logs</Link>
           <Link href="/admin/password" aria-current={pathname === "/admin/password" ? "page" : undefined} className={`${tool} aria-[current=page]:text-signal lg:aria-[current=page]:bg-white/10`}><KeyRound className="size-5" aria-hidden="true" /><span className="max-lg:sr-only">Change password</span></Link>
           <form action={signOut}><button className={`${tool} w-full`}><LogOut className="size-5" aria-hidden="true" /><span className="max-lg:sr-only">Sign out</span></button></form>
         </div>

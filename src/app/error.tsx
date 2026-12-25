@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { brokenLine, LinePoints, LostPage } from "@/components/site/lost-page";
 import { onDark } from "@/components/site/page-header";
 import { Button } from "@/components/ui/button";
+import { reportProblem } from "@/lib/report-problem";
 
-export default function ErrorPage({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
+export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  useEffect(() => { if (!error.digest) reportProblem("website", `A page could not load: ${error.message}`); }, [error]); // With a digest, the server has logged it already.
   return (
     <LostPage title="This page could not load" actions={<><Button size="lg" className={onDark.primary} onClick={() => retry()}>Try again</Button><Button asChild size="lg" variant="outline" className={onDark.outline}><Link href="/">Go to home</Link></Button></>} art={
       <svg viewBox="0 0 390 500" fill="none" aria-hidden="true" className="mx-auto block w-full max-w-64 lg:max-w-sm">
