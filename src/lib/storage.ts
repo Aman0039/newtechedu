@@ -30,6 +30,9 @@ function assertKey(key: string) {
 const TYPES: Record<string, string> = { ".json": "application/json", ".pdf": "application/pdf", ".webp": "image/webp" };
 const typeOf = (key: string) => TYPES[path.extname(key)] ?? "application/octet-stream";
 
+/** A file that was compressed on its way here has its etag marked as weak: W/"abc". Only the plain "abc" is accepted when saving. */
+const strong = (etag: string) => etag.replace(/^W\//, "");
+
 // Left alone, the storage library keeps trying for many minutes when Vercel does not answer. A visitor should not wait for that.
 const patience = (key: string) => AbortSignal.timeout(/\.(pdf|webp)$/.test(key) ? 45_000 : 6_000);
 
@@ -38,10 +41,10 @@ const blobStore: Store = {
   async read(key) {
     assertKey(key);
     try {
-      const result = await get(key, { access: "private", useCache: false, abortSignal: patience(key) });
+      const result = await get(key, { access: "private", useCache: false, abortSignal: patience(key), headers: { "accept-encoding": "identity" } });
       if (!result || result.statusCode !== 200) return null;
       const body = Buffer.from(await new Response(result.stream).arrayBuffer());
-      return { body, etag: result.blob.etag, contentType: result.blob.contentType };
+      return { body, etag: strong(result.blob.etag), contentType: result.blob.contentType };
     } catch (error) {
       if (error instanceof BlobNotFoundError) return null;
       throw error;
