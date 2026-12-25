@@ -15,15 +15,17 @@ const stops = [
   { href: "/resources", label: "Study guide", icon: BookOpen, place: "left-3/4 top-[12%]", at: 3.6 },
 ];
 
-export function Hero() {
+const list = new Intl.ListFormat("en-GB"); // "A, B and C"
+
+export function Hero({ courses }: { courses: string[] }) {
   return (
-    <section className="relative overflow-hidden bg-ink text-white max-lg:-mt-20 max-lg:pt-20">{/* On phones and tablets the glow also fills the space behind the floating bar. */}
+    <section className="relative overflow-hidden bg-ink text-white -mt-20 pt-20">{/* The glow also fills the space behind the floating bar. */}
       <HeroThreads />
       <div className="shell relative grid items-center gap-y-6 py-10 sm:gap-y-8 lg:min-h-[calc(100svh-var(--above))] lg:grid-cols-[1.25fr_1fr] lg:content-center lg:gap-x-10 lg:py-6 [&>*]:min-w-0">
         {/* On phones the N comes between the words and the buttons. On large screens it stands beside both. */}
         <div className="lg:self-end">
           <h1 className="text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl">Learn computers by using them.</h1>
-          <p className="enter mt-6 max-w-xl text-lg text-stone-300 sm:text-xl">Practical ADCA, DCA, Tally, GST and MS Office courses in Daudnagar, with a certificate anyone can verify.</p>
+          <p className="enter mt-6 max-w-xl text-lg text-stone-300 sm:text-xl">Practical {list.format(courses)} {courses.length === 1 ? "course" : "courses"} in Daudnagar, with a certificate anyone can verify.</p>
         </div>
         <nav aria-label="Popular pages" className="relative mx-auto w-full max-w-[18.5rem] sm:max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:[@media(min-height:820px)]:max-w-lg">
           <Route bold trips={1} seconds={3.2} width={500} height={500} path="M125 430V60L375 430V60" className="block w-full" />

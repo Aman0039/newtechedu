@@ -4,16 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ArrowRight, Phone } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { navigation, site, telLink } from "@/features/site";
 import { useBackCloses } from "@/lib/back-closes";
 import { cn } from "@/lib/utils";
 import { HomeLink } from "./home-link";
 import { Logo } from "./logo";
 
-/** The floating bar of phones and tablets. The open menu has the same one in the same place, so it seems to stay while the menu opens around it. */
+/** The floating bar at the top of every page. The open menu of phones and tablets has the same one in the same place, so it seems to stay while the menu opens around it. */
 const Pill = ({ children, onHome }: { children: ReactNode; onHome?: () => void }) => (
-  <div className="pointer-events-auto relative mx-3 flex h-16 items-center justify-between rounded-full border border-white/15 bg-[#262220] pl-4 pr-[0.4375rem] text-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.7)] sm:mx-6">
+  <div className="pointer-events-auto relative mx-3 flex h-16 items-center justify-between rounded-full border border-white/15 bg-[#262220] pl-4 pr-[0.4375rem] text-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.7)] sm:mx-6 lg:mx-auto lg:w-[calc(100%-4rem)] lg:max-w-[71rem]">
     <HomeLink replace={!!onHome} onClick={onHome} aria-label="New Tech, home" className="flex min-h-11 items-center"><Logo inverse /></HomeLink>
     {children}
     <span aria-hidden="true" className="read-line" />
@@ -26,16 +25,12 @@ export function Navbar() {
   const pathname = usePathname();
   const bar = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
-  const [scrolled, setScrolled] = useState(false);
   const [opened, setOpened] = useState(false);
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
     // A tablet that is turned can become wide enough for the full bar.
     const wide = window.matchMedia("(min-width: 64rem)"), widen = () => { if (wide.matches) menu.current?.close(); };
     wide.addEventListener("change", widen);
-    return () => { window.removeEventListener("scroll", update); wide.removeEventListener("change", widen); };
+    return () => wide.removeEventListener("change", widen);
   }, []);
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
   const close = () => menu.current?.close();
@@ -53,17 +48,17 @@ export function Navbar() {
   };
 
   return (
-    <header ref={bar} className={cn("sticky top-0 z-40 text-white transition-colors max-lg:pointer-events-none max-lg:-mb-20 max-lg:h-20 max-lg:pt-2 lg:border-b lg:bg-ink", scrolled ? "border-white/15" : "border-transparent")}>
-      <div className="lg:hidden"><Pill><button type="button" className={round} aria-label="Open menu" aria-haspopup="dialog" onClick={open}><Lines /></button></Pill></div>
-      <div className="shell hidden h-18 items-center justify-between gap-6 lg:flex">
-        <HomeLink aria-label="New Tech, home" className="flex"><Logo inverse /></HomeLink>
-        <nav aria-label="Main" className="flex items-center gap-1">
+    <header ref={bar} className="pointer-events-none sticky top-0 z-40 -mb-20 h-20 pt-2 text-white">
+      <Pill>
+        <button type="button" className={cn(round, "lg:hidden")} aria-label="Open menu" aria-haspopup="dialog" onClick={open}><Lines /></button>
+        {/* Laptops have room for every link. */}
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {navigation.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={current(item.href)} className="rounded-lg px-3.5 py-2.5 font-semibold text-stone-300 hover:bg-white/10 hover:text-white aria-[current=page]:text-signal aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{item.label}</Link>
+            <Link key={item.href} href={item.href} aria-current={current(item.href)} className="rounded-full px-4 py-2.5 font-semibold text-stone-200 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-signal forced-colors:aria-[current=page]:underline">{item.label}</Link>
           ))}
-          <Button asChild className="ml-3 bg-signal text-cyan-950 hover:bg-cyan-300"><Link href="/#enquire">Enquire</Link></Button>
+          <Link href="/#enquire" className="group ml-2 inline-flex h-12 items-center gap-3 rounded-full bg-signal pl-5 pr-1.5 font-semibold text-cyan-950 transition-colors hover:bg-cyan-300">Enquire now<span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-ink text-signal"><ArrowRight className="size-[1.125rem] transition-transform group-hover:translate-x-0.5" /></span></Link>
         </nav>
-      </div>
+      </Pill>
       <dialog ref={menu} onClose={() => setOpened(false)} aria-label="Menu" className="site-menu">
         <Pill onHome={() => { if (pathname !== "/") leave(); close(); }}><button type="button" className={round} aria-label="Close menu" onClick={close}><Lines /></button></Pill>
         <div className="menu-body">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, Download, FileDown, Gauge, MessageCircle, Phone, ScrollText } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Download, FileDown, Gauge, MessageCircle, Phone, ScrollText, UserRound } from "lucide-react";
 import { DrillButton, DrillDown } from "@/components/admin/drill";
 import { Card, CompactBars, Meter, Quiet, RankedBars, rowClass, Scores, Spark, Tile } from "@/components/admin/dashboard-parts";
 import { Donut } from "@/components/admin/donut";
@@ -8,8 +8,7 @@ import { TrendChart } from "@/components/admin/trend-chart";
 import { WeekMap } from "@/components/admin/week-map";
 import { Button } from "@/components/ui/button";
 import { buildReport } from "@/features/analytics";
-import { resourcesDoc } from "@/features/content";
-import { courseNames } from "@/features/courses";
+import { coursesDoc, resourcesDoc } from "@/features/content";
 import { stageOf, stages, tally } from "@/features/drill";
 import { readEvents } from "@/features/events";
 import { getLeadsSince, getRecentLeads } from "@/features/leads";
@@ -31,13 +30,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
   // eslint-disable-next-line react-hooks/purity -- rendered per request on the server, so "now" is the request time
   const now = Date.now();
   const report = buildReport(await readEvents(now - (days * 2 + 1) * 86_400_000, now + 1000), days, now);
-  const [leads, newest, resources, problems] = await Promise.all([getLeadsSince(report.from), getRecentLeads(5), resourcesDoc.fresh(), countNewProblems(now, 7).catch(() => 0)]);
+  const [leads, newest, resources, book, problems] = await Promise.all([getLeadsSince(report.from), getRecentLeads(5), resourcesDoc.fresh(), coursesDoc.fresh(), countNewProblems(now, 7).catch(() => 0)]);
   const { current, previous, daily } = report;
   const score = current.averageScore, before = previous.averageScore;
   const waiting = leads.filter((lead) => lead.status === "new").length;
   const wanted = tally(leads, (lead) => lead.course);
   // Courses and topics nobody chose are shown as well: a zero is worth knowing.
-  const courses = [...wanted, ...courseNames.filter((name) => !wanted.some((row) => row.name === name)).map((name) => ({ name, count: 0 }))].map((row) => ({ ...row, filter: { title: `Contacts for ${row.name}`, course: row.name } }));
+  const courses = [...wanted, ...book.courses.map((course) => course.name).filter((name) => !wanted.some((row) => row.name === name)).map((name) => ({ name, count: 0 }))].map((row) => ({ ...row, filter: { title: `Contacts for ${row.name}`, course: row.name } }));
   const untested = topics.filter((topic) => !report.topics.some((item) => item.slug === topic.slug));
   const scored = [...report.topics.map((item) => ({ ...item, title: topics.find((topic) => topic.slug === item.slug)?.title ?? item.slug })), ...untested.map(({ slug, title }) => ({ slug, title, tests: 0, average: 0 }))];
   const counts = [
@@ -83,7 +82,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
             </li>))}</ul> : <Quiet>New enquiries and PDF requests will appear here.</Quiet>}
         </Card>
         <div className="grid content-start gap-5 lg:max-xl:col-span-2 xl:grid-rows-[1fr_auto]"><Card title="Most requested PDFs">{report.topPdfs.length ? <RankedBars rows={report.topPdfs.map((pdf) => ({ name: titles[pdf.id] ?? "Deleted PDF", count: pdf.count, filter: { title: titles[pdf.id] ?? "Deleted PDF", type: "pdf" as const, subject: pdf.id } }))} /> : <Quiet>Requests will appear here after the first download.</Quiet>}</Card>
-          <Card title="Keep a copy" note="A backup holds all content and contacts."><Button asChild variant="outline" className="mt-4 w-full"><a href="/api/admin/backup"><Download />Download a backup</a></Button><Button asChild variant="outline" className="mt-3 w-full lg:hidden"><Link href="/admin/logs"><ScrollText />Open the logs</Link></Button><p className="mt-4 text-sm text-muted-foreground">Page visits are counted by Vercel. You find them in your Vercel project under Analytics.</p></Card></div>
+          <Card title="Keep a copy" note="A backup holds all content and contacts."><Button asChild variant="outline" className="mt-4 w-full"><a href="/api/admin/backup"><Download />Download a backup</a></Button><Button asChild variant="outline" className="mt-3 w-full lg:hidden"><Link href="/admin/profile"><UserRound />Edit the profile</Link></Button><Button asChild variant="outline" className="mt-3 w-full lg:hidden"><Link href="/admin/logs"><ScrollText />Open the logs</Link></Button><p className="mt-4 text-sm text-muted-foreground">Page visits are counted by Vercel. You find them in your Vercel project under Analytics.</p></Card></div>
       </div>
     </DrillDown>
   );

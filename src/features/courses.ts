@@ -1,26 +1,55 @@
-import type { TopicSlug } from "./topics";
+import type { Course } from "@/lib/schemas";
 
-export interface Course { name: string; /** The long name, when it says more. */ long?: string; /** Who it suits. */ suits: string; /** A practice test on the same subject. */ practice?: TopicSlug; /** Address of the course on the Courses page. */ slug: string; /** A few words for the course cards in forms. */ short: string; duration: string; description: string; topics: string[]; career: string; badge?: string }
+/** New Tech's own drawings, by the name of their file under /art. A course shows one of them unless it has a photo. */
+export const drawings = {
+  "adca-plus": "ADCA+", dca: "DCA", "tally-gst": "Tally & GST", dtp: "DTP", gst: "GST", ccc: "CCC", "ms-office": "MS Office", typing: "Typing",
+} as const;
+export type DrawingSlug = keyof typeof drawings;
+export const drawingSlugs = Object.keys(drawings) as [DrawingSlug, ...DrawingSlug[]];
 
-export const courses: Course[] = [
-  { name: "ADCA+", slug: "adca-plus", long: "Advanced Diploma in Computer Applications", suits: "You want one longer course that covers office work, accounts with Tally, and the basics of design.", practice: "computer-basics", short: "Office and Tally", duration: "12 months", badge: "Popular", description: "Advanced Diploma in Computer Applications with strong practical and career-oriented skills.", topics: ["Computer Fundamentals", "Windows Operating System", "MS Word & Excel", "Internet & Cyber Awareness", "DTP & Designing Basics", "Tally with GST"], career: "Build a strong foundation for office administration, accounting roles, computer operator jobs and higher professional IT courses." },
-  { name: "DCA", slug: "dca", long: "Diploma in Computer Applications", suits: "You are starting out and want the everyday office programs in one course.", practice: "ms-office", short: "Essential office skills", duration: "6 months", description: "Diploma in Computer Applications focused on essential computer and office skills.", topics: ["Computer Fundamentals", "Windows OS", "MS Word", "MS Excel", "PowerPoint", "Internet Usage"], career: "Suitable for entry-level office jobs, data entry roles, and as a stepping stone toward advanced computer courses." },
-  { name: "Tally & GST", slug: "tally-gst", suits: "You want to work in accounts, or keep the books of a shop or small business.", practice: "tally-gst", short: "Accounting and tax", duration: "6 months", badge: "Featured", description: "Complete Tally and GST course for accounting and taxation.", topics: ["Accounting Fundamentals", "Tally Prime Basics", "Ledger & Voucher Entry", "Inventory Management", "GST Configuration", "GST Returns Filing"], career: "Prepare for careers in accounting, taxation, GST assistance, or independent bookkeeping and consultancy work." },
-  { name: "DTP", slug: "dtp", long: "Desktop Publishing", suits: "You enjoy design and want to make posters, banners and printed pages.", short: "Posters and print", duration: "3 months", description: "Desktop Publishing course using professional design tools.", topics: ["PageMaker", "Adobe Photoshop", "CorelDRAW", "Page Layout Design", "Banner & Poster Design", "Print Media Basics"], career: "Opens opportunities in graphic design, the printing industry, advertising agencies and freelance creative work." },
-  { name: "GST", slug: "gst", long: "Goods and Services Tax", suits: "You already know some accounting and want to learn GST bills and returns.", practice: "tally-gst", short: "Bills and returns", duration: "3 months", description: "Complete GST course for tax compliance and accounting.", topics: ["GST Fundamentals", "GST Registration", "GST Rates & HSN Codes", "GST Invoicing", "GST Accounting", "GST Returns Filing"], career: "Ideal for roles in taxation, compliance management and accounting firms, or as a self-employed GST advisor." },
-  { name: "CCC", slug: "ccc", suits: "You have never used a computer, or want to feel sure of the basics first.", practice: "computer-basics", short: "Computer basics", duration: "3 months", description: "Basic computer literacy program for digital and office skills.", topics: ["Computer Fundamentals", "Operating System Basics", "MS Office Basics", "Internet & Email", "Digital Payments", "Cyber Security Awareness"], career: "Helps qualify for jobs that need basic computer knowledge and forms a base for higher computer certifications." },
-  { name: "MS Office", slug: "ms-office", suits: "You can already use a computer and want to be quicker in Word, Excel and PowerPoint.", practice: "ms-office", short: "Word and Excel", duration: "3 months", description: "Master Microsoft Office tools for professional office work.", topics: ["MS Word", "MS Excel", "MS PowerPoint", "Mail Merge", "Charts & Data Analysis", "Office Productivity Skills"], career: "Improves employability in office administration, documentation roles and corporate support positions." },
-  { name: "Typing", slug: "typing", suits: "You are getting ready for a typing test, a clerk’s job or data entry work.", short: "English and Hindi", duration: "3 months", description: "Professional English and Hindi computer typing course.", topics: ["Keyboard Fundamentals", "English Typing", "Hindi Typing", "Speed Improvement", "Accuracy Training", "Typing Tests"], career: "Suitable for clerical jobs, data entry work, government exams and freelance typing opportunities." },
-];
+/** What a visitor may want. The admin says which of these each course fits. */
+export const goalNames = ["Start from zero", "Work in an office", "Work in accounts", "Design and print", "Pass a typing test"] as const;
 
-/** What a visitor wants, and the courses that lead there. */
-export const goals = [
-  { label: "Start from zero", courses: ["CCC", "DCA", "Typing"] },
-  { label: "Work in an office", courses: ["DCA", "ADCA+", "MS Office"] },
-  { label: "Work in accounts", courses: ["Tally & GST", "GST", "ADCA+"] },
-  { label: "Design and print", courses: ["DTP"] },
-  { label: "Pass a typing test", courses: ["Typing"] },
-];
+/** All courses in the order visitors see them, and the main switch for prices. */
+export interface CourseBook { showPrices: boolean; courses: Course[] }
+/** What visitors may know about a course. The price is here only when it is shown. */
+export type PublicCourse = Omit<Course, "price" | "offerPrice" | "priceNote" | "showPrice" | "status"> & { fee?: Fee };
+/** The offer, when there is one, is what a student pays. */
+export interface Fee { original: number; offer: number | null; note: string }
+export const toPay = (fee: Fee) => fee.offer ?? fee.original;
 
-export const getCourse = (slug: string) => courses.find((course) => course.slug === slug);
-export const courseNames = courses.map((course) => course.name) as [string, ...string[]];
+export const priceShown = (book: Pick<CourseBook, "showPrices">, course: Pick<Course, "price" | "showPrice">) => book.showPrices && course.showPrice && course.price !== null;
+
+/** Drafts and hidden prices stop here, so they never reach a page, its data or a search engine. */
+export const publicCourses = (book: CourseBook): PublicCourse[] => book.courses.filter((course) => course.status === "published").map((course) => {
+  const { id, slug, name, long, short, duration, badge, description, suits, career, topics, goals, practice, art, photo, home, updatedAt } = course;
+  const open = { id, slug, name, long, short, duration, badge, description, suits, career, topics, goals, practice, art, photo, home, updatedAt };
+  return priceShown(book, course) ? { ...open, fee: { original: course.price!, offer: course.offerPrice, note: course.priceNote } } : open;
+});
+
+/** The home page has room for four. The courses the admin ticked come first, and others fill the places that are left. */
+export const homeCourses = <T extends { home: boolean }>(courses: T[]) => [...courses].sort((a, b) => Number(b.home) - Number(a.home)).slice(0, 4);
+
+/** The courses for each goal. One made for that goal alone comes before one that fits several. */
+export const goalsOf = (courses: Pick<PublicCourse, "slug" | "goals">[]) => goalNames.map((label) => ({ label, courses: courses.filter((course) => course.goals.includes(label)).sort((a, b) => a.goals.length - b.goals.length).map((course) => course.slug) })).filter((goal) => goal.courses.length);
+/** As many names as fit in a line of search results or a shared picture. */
+export const named = (courses: Pick<PublicCourse, "name">[], room: number) => { let count = courses.length; const line = () => courses.slice(0, count).map(({ name }) => name).join(", "); while (count > 1 && line().length > room) count--; return line(); };
+/** The best known courses, in the short words people search for. When too few of them are taught, the first courses are named instead. */
+const wellKnown = { "ADCA+": "ADCA", DCA: "DCA", "Tally & GST": "Tally", GST: "GST", "MS Office": "MS Office" };
+export const headline = (courses: Pick<PublicCourse, "name">[]) => {
+  const known = Object.entries(wellKnown).filter(([name]) => courses.some((course) => course.name === name)).map(([, word]) => word);
+  return known.length > 2 ? known : courses.slice(0, 4).map(({ name }) => name);
+};
+/** The course cards in forms. */
+export const courseOptions = (courses: PublicCourse[]) => courses.map(({ name, short }) => ({ name, short }));
+export type CourseOption = ReturnType<typeof courseOptions>[number];
+
+const rupeeFormat = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+export const rupees = (amount: number) => rupeeFormat.format(amount);
+
+/** "3 months" as search engines read it: P3M. */
+export const isoDuration = (duration: string) => { const [count, unit] = duration.split(" "); return `P${count}${unit![0]!.toUpperCase()}`; };
+
+/** Topics as the admin types them: one on each line, with an explanation after a colon. */
+export const writeTopics = (topics: Course["topics"]) => topics.map(({ name, note }) => (note ? `${name}: ${note}` : name)).join("\n");
+export const readTopics = (text: string): Course["topics"] => text.split("\n").filter((line) => line.trim()).map((line) => { const [name, ...rest] = line.split(":"); return { name: name!.trim(), note: rest.join(":").trim() }; });

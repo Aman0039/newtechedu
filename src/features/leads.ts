@@ -1,7 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
-import { unstable_cache, updateTag } from "next/cache";
+import { unstable_cache } from "next/cache";
+import { refresh } from "@/lib/refresh";
 import { getStore, readDoc, updateDoc } from "@/lib/storage";
 import { leadSchema, type Lead } from "@/lib/schemas";
 import { monthOf } from "./analytics";
@@ -53,9 +54,9 @@ export async function setLeadStatus(id: string, status: Lead["status"]) {
   const { data } = await readDoc<Lead | null>(key, null);
   if (!data) throw new Error("This contact no longer exists");
   await updateDoc<Lead>(key, data, (lead) => ({ ...lead, status }));
-  updateTag(tagOf(id));
+  refresh(tagOf(id));
 }
 export async function deleteLead(id: string) {
   await getStore().remove(keyOf(id));
-  updateTag(tagOf(id));
+  refresh(tagOf(id));
 }

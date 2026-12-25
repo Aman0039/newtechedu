@@ -12,43 +12,47 @@ import { InternetJourney } from "@/components/site/internet-journey";
 import { onDark } from "@/components/site/page-header";
 import { PracticeTeaser } from "@/components/site/practice-teaser";
 import { Button } from "@/components/ui/button";
-import { getProfile, getPublicQuestions, getPublicResources } from "@/features/content";
-import { courses } from "@/features/courses";
+import { getProfile, getPublicCourses, getPublicQuestions, getPublicResources } from "@/features/content";
+import { courseOptions, headline, homeCourses } from "@/features/courses";
 import { journeyArt } from "@/features/drawings.mjs";
 import { site } from "@/features/site";
 import { JsonLd, organization } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const names = headline(await getPublicCourses());
+  return { title: { absolute: `${site.fullName} | ${names.slice(0, 4).join(", ")} courses` }, description: `Government-registered computer courses in Daudnagar, Bihar: ${names.join(", ")}. Free MCQ practice and study PDFs.`, alternates: { canonical: "/" } };
+}
 
-const numbers = [
+const numbers = (courses: number) => [
   { value: 500, suffix: "+", label: "students trained" },
   { value: 20, suffix: "+", label: "years of teaching" },
-  { value: courses.length, suffix: "", label: "practical courses" },
+  { value: courses, suffix: "", label: courses === 1 ? "practical course" : "practical courses" },
   { value: 100, suffix: "%", label: "hands-on learning" },
 ];
 
-/** One course for each starting point: from zero, office work, accounts, and design. */
-const starts = [{ name: "ADCA+", wide: true }, { name: "CCC" }, { name: "Tally & GST" }, { name: "DTP", wide: true }];
+/** Up to four courses, in rows of a wide and a narrow card. One left alone in its row takes all of it. */
+const spans = (count: number) => [true, false, false, true].slice(0, count).map((wide, index) => ({ wide: wide || (index === count - 1 && count % 2 === 1), alone: index === count - 1 && count % 2 === 1 }));
 
 export default async function HomePage() {
-  const [profile, questions, resources] = await Promise.all([getProfile(), getPublicQuestions("internet-networking"), getPublicResources()]);
+  const [profile, courses, questions, resources] = await Promise.all([getProfile(), getPublicCourses(), getPublicQuestions("internet-networking"), getPublicResources()]);
   const question = questions.find((item) => item.id === "in-04") ?? questions[0];
+  const starts = homeCourses(courses), shape = spans(starts.length);
   const guide = resources.find((item) => item.contents?.length) ?? resources[0];
   return (
     <>
       <JsonLd items={[organization, { "@type": "WebSite", name: site.name, alternateName: site.fullName, url: site.url, publisher: { "@id": organization["@id"] } }]} />
-      <Hero />
+      <Hero courses={headline(courses)} />
 
       <section aria-label="New Tech in numbers" className="border-b bg-card">
         <dl className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-12 lg:grid-cols-4 lg:py-16">
-          {numbers.map((item) => <div key={item.label} className="flex flex-col-reverse justify-end gap-2"><dt className="text-lg text-muted-foreground">{item.label}</dt><dd className="font-display text-6xl font-bold max-[359px]:text-5xl tracking-tight lg:text-7xl xl:text-8xl"><Counter value={item.value} suffix={item.suffix} fontSize="inherit" fade={0} tabular={false} motionBlur={false} duration={1.4} bounce={0.12} stagger={0.12} /></dd></div>)}
+          {numbers(courses.length).map((item) => <div key={item.label} className="flex flex-col-reverse justify-end gap-2"><dt className="text-lg text-muted-foreground">{item.label}</dt><dd className="font-display text-6xl font-bold max-[359px]:text-5xl tracking-tight lg:text-7xl xl:text-8xl"><Counter value={item.value} suffix={item.suffix} fontSize="inherit" fade={0} tabular={false} motionBlur={false} duration={1.4} bounce={0.12} stagger={0.12} /></dd></div>)}
         </dl>
       </section>
 
       <section aria-labelledby="courses-title" className="shell section">
-        <div className="flex flex-wrap items-end justify-between gap-4"><h2 id="courses-title" className="max-w-xl text-3xl sm:text-4xl lg:text-5xl lg:leading-[1.1]">Start where you are</h2><Button asChild variant="outline"><Link href="/courses">See all {courses.length} courses<ArrowRight /></Link></Button></div>
-        <Reveal className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-14 lg:grid-cols-5 lg:gap-6">{starts.map(({ name, wide }) => <div key={name} className={wide ? "lg:col-span-3" : "lg:col-span-2"}><CourseCard brief wide={wide} course={courses.find((course) => course.name === name)!} /></div>)}</Reveal>
+        <div className="flex flex-wrap items-end justify-between gap-4"><h2 id="courses-title" className="max-w-xl text-3xl sm:text-4xl lg:text-5xl lg:leading-[1.1]">Start where you are</h2><Button asChild variant="outline"><Link href="/courses">{courses.length === 1 ? "See our course" : `See all ${courses.length} courses`}<ArrowRight /></Link></Button></div>
+        <Reveal className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-14 lg:grid-cols-5 lg:gap-6">{starts.map((course, index) => { const { wide, alone } = shape[index]!; return <div key={course.slug} className={alone ? "md:col-span-2 lg:col-span-5" : wide ? "lg:col-span-3" : "lg:col-span-2"}><CourseCard brief wide={wide} alone={alone} course={course} /></div>; })}</Reveal>
       </section>
 
       <InternetJourney art={journeyArt()} />
@@ -69,7 +73,7 @@ export default async function HomePage() {
 
       <section id="enquire" aria-labelledby="enquire-title" className="border-t bg-stone-100"><div className="shell section grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
         <div><h2 id="enquire-title" className="text-3xl sm:text-4xl lg:text-5xl lg:leading-[1.1]">Ask about admission</h2><p className="mt-4 text-lg text-muted-foreground">Tell us which course interests you. We will call to explain the batches and help you choose.</p></div>
-        <div className="rounded-xl border bg-card p-6 sm:p-8"><EnquiryForm /></div>
+        <div className="rounded-xl border bg-card p-6 sm:p-8"><EnquiryForm courses={courseOptions(courses)} /></div>
       </div></section>
     </>
   );

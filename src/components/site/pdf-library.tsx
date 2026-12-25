@@ -7,6 +7,7 @@ import { Download, LoaderCircle } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import type { CourseOption } from "@/features/courses";
 import { requestPdfAgain } from "@/features/public-actions";
 import { historySettled } from "@/lib/back-closes";
 import { cn, formatBytes } from "@/lib/utils";
@@ -28,7 +29,7 @@ function Intro() {
 }
 
 /** The first PDF fills the dark top, the others are cards. "children" comes last on the page. */
-export function PdfLibrary({ items, featured, children }: { items: PdfItem[]; featured?: PdfItem; children?: ReactNode }) {
+export function PdfLibrary({ items, courses, featured, children }: { items: PdfItem[]; courses: CourseOption[]; featured?: PdfItem; children?: ReactNode }) {
   const [open, setOpen] = useState<PdfItem | null>(null);
   const [done, setDone] = useState<{ id: string; url: string } | null>(null);
   const [error, setError] = useState<{ id: string; text: string } | null>(null);
@@ -92,7 +93,7 @@ export function PdfLibrary({ items, featured, children }: { items: PdfItem[]; fe
       <Dialog open={!!open} onOpenChange={(value) => { if (!value && !sending) setOpen(null); }}>
         <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); asked.current?.focus(); }} className="max-h-[94dvh] gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-xl lg:max-w-4xl lg:grid-cols-[19rem_1fr]">
           <div className="hidden place-items-center bg-ink p-8 lg:grid">{open && (isGuide ? <Image src="/images/guide/1.webp" alt="" width={640} height={905} unoptimized className="-rotate-3 rounded-lg shadow-2xl shadow-black ring-1 ring-white/20" /> : <GuideCover title={open.title} />)}</div>
-          <div className="max-h-[94dvh] overflow-y-auto">{open && <PdfForm id={open.id} title={open.title} onBusy={setSending} onReady={(url) => deliver(open, url)} />}</div>
+          <div className="max-h-[94dvh] overflow-y-auto">{open && <PdfForm courses={courses} id={open.id} title={open.title} onBusy={setSending} onReady={(url) => deliver(open, url)} />}</div>
         </DialogContent>
       </Dialog>
     </>

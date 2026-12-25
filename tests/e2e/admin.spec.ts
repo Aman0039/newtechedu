@@ -3,6 +3,10 @@ import { ADMIN_STATE, expect, test } from "./fixtures";
 
 test.use({ storageState: ADMIN_STATE });
 
+/** A page being built during a save can show the old content for a few seconds, never longer. See src/lib/refresh.ts. */
+const soon = (check: () => Promise<void>) => expect(check).toPass({ timeout: 20_000 });
+const quick = { timeout: 1000 };
+
 /** The smallest thing the site accepts as a PDF with this many pages. */
 const pdf = (pages: number) => ({ name: "file.pdf", mimeType: "application/pdf", buffer: Buffer.from(`%PDF-1.4\n${"<</Type /Page>>\n".repeat(pages)}%%EOF`) });
 
@@ -29,7 +33,7 @@ test("notices: create, publish, pin, edit and delete show on the website", async
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("Notice published")).toBeVisible();
-  await site.goto("/courses"); await expect(site.getByLabel("Latest notice").getByRole("link")).toHaveText("Diwali holiday");
+  await soon(async () => { await site.goto("/courses"); await expect(site.getByLabel("Latest notice").getByRole("link")).toHaveText("Diwali holiday", quick); });
   await site.getByLabel("Latest notice").getByRole("link").click();
   await expect(site.getByText("<b>Closed</b> on Monday.")).toBeVisible();
 
@@ -51,14 +55,14 @@ test("notices: create, publish, pin, edit and delete show on the website", async
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("heading", { name: "Diwali holiday dates" })).toBeVisible();
-  await site.goto("/notices/diwali-holiday"); await expect(site.getByRole("heading", { level: 1 })).toHaveText("Diwali holiday dates");
+  await soon(async () => { await site.goto("/notices/diwali-holiday"); await expect(site.getByRole("heading", { level: 1 })).toHaveText("Diwali holiday dates", quick); });
   await page.bringToFront(); // Chrome slows down hidden tabs
 
   await page.getByRole("button", { name: "Delete Diwali holiday dates" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("Notice deleted")).toBeVisible();
-  await site.goto("/notices"); await expect(site.getByText("Diwali holiday")).toHaveCount(0);
-  expect((await site.goto("/notices/diwali-holiday"))!.status()).toBe(404);
+  await soon(async () => { await site.goto("/notices"); await expect(site.getByText("Diwali holiday")).toHaveCount(0, quick); });
+  await soon(async () => { expect((await site.goto("/notices/diwali-holiday"))!.status()).toBe(404); });
 });
 
 test("editing the same question in two windows cannot lose work", async ({ page, context }) => {
@@ -112,7 +116,7 @@ test("PDFs: upload, publish, replace and delete", async ({ page, context }) => {
   await page.getByLabel("PDF file").setInputFiles(pdf(2));
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText("PDF published")).toBeVisible();
-  await site.goto("/resources"); await expect(site.getByRole("heading", { name: "Typing Guide" })).toBeVisible();
+  await soon(async () => { await site.goto("/resources"); await expect(site.getByRole("heading", { name: "Typing Guide" })).toBeVisible(quick); });
   await expect(site.getByRole("article").filter({ hasText: "Ten finger practice." }).getByText("2 pages")).toBeVisible();
 
   await page.getByRole("button", { name: "Edit Typing Guide" }).click();
@@ -125,7 +129,7 @@ test("PDFs: upload, publish, replace and delete", async ({ page, context }) => {
   await page.getByRole("button", { name: "Delete Typing Guide" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("PDF deleted")).toBeVisible();
-  await site.goto("/resources"); await expect(site.getByText("Typing Guide")).toHaveCount(0);
+  await soon(async () => { await site.goto("/resources"); await expect(site.getByText("Typing Guide")).toHaveCount(0, quick); });
 });
 
 test("profile: photo and details change on the home page", async ({ page, context }) => {

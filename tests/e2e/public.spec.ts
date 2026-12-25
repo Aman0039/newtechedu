@@ -24,6 +24,7 @@ test("every internal link and image works", async ({ page, request }) => {
     await page.goto(path);
     for (const href of await page.locator("a[href^='/'], img").evaluateAll((nodes) => nodes.map((node) => (node instanceof HTMLImageElement ? node.src : (node as HTMLAnchorElement).href)))) links.add(href.split("#")[0]!);
   }
+  links.forEach((link) => { if (link.includes("/notices/diwali")) links.delete(link); }); // The admin tests add and delete this one at the same time.
   const results = await Promise.all([...links].map(async (link) => [link, (await request.get(link)).status()] as const));
   expect(results.filter(([, status]) => status !== 200)).toEqual([]);
 });

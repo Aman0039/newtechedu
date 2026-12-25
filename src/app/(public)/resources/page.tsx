@@ -5,7 +5,8 @@ import { Reveal } from "@/components/motion/reveal";
 import { GUIDE_ID } from "@/components/site/guide-cover";
 import { PdfLibrary } from "@/components/site/pdf-library";
 import { Button } from "@/components/ui/button";
-import { getPublicResources } from "@/features/content";
+import { getPublicCourses, getPublicResources } from "@/features/content";
+import { courseOptions } from "@/features/courses";
 import { JsonLd, trail } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "Free computer study guide PDF for beginners", description: "Download one beginner-friendly PDF on how the internet works, networking, full forms and important computer questions.", alternates: { canonical: "/resources" } };
@@ -17,10 +18,11 @@ const steps = [
 ];
 
 export default async function ResourcesPage() {
-  const items = (await getPublicResources()).map(({ id, title, description, contents, pages, bytes }) => ({ id, title, description, contents, pages, bytes }));
+  const [resources, courses] = await Promise.all([getPublicResources(), getPublicCourses()]);
+  const items = resources.map(({ id, title, description, contents, pages, bytes }) => ({ id, title, description, contents, pages, bytes }));
   const featured = items.find((item) => item.id === GUIDE_ID && item.contents?.length) ?? items.find((item) => item.contents?.length);
   return (
-    <PdfLibrary items={items} featured={featured}>
+    <PdfLibrary items={items} courses={courseOptions(courses)} featured={featured}>
       <JsonLd items={[trail(["Free PDFs", "/resources"])]} />
       {items.length > 0 && (
         <section className="shell grid gap-10 py-14 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:py-24">

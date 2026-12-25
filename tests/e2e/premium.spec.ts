@@ -4,13 +4,13 @@ import { expect, test } from "./fixtures";
 test("the course deck turns by button and keyboard, and leads to the full course", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/courses");
-  await expect(page.getByRole("link", { name: "See what CCC covers" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See what ADCA+ covers" })).toBeVisible();
   await page.getByRole("button", { name: "Next course" }).click();
   const link = page.getByRole("link", { name: "See what DCA covers" });
   await expect(link).toBeVisible();
   await page.getByRole("group", { name: "Courses", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("link", { name: "See what ADCA+ covers" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See what Tally & GST covers" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await link.click();
   await expect(page).toHaveURL(/#dca$/);

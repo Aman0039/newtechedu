@@ -23,7 +23,7 @@ export function CourseDeck({ cards }: { cards: Card[] }) {
         <p aria-live="polite" className="min-w-0"><span key={card.slug} className="enter-side block"><strong className="block font-display text-2xl leading-tight">{card.name}</strong><span className="block text-stone-300">{card.short}<span className="max-sm:hidden">, </span><span className="max-sm:block">{card.duration}</span></span></span></p>
         <div className="flex shrink-0 items-center gap-2"><Button type="button" size="icon" variant="outline" className={arrow} aria-label="Previous course" onClick={() => deck.current?.step(-1)}><ChevronLeft className="size-5" /></Button><Button type="button" size="icon" variant="outline" className={arrow} aria-label="Next course" onClick={() => deck.current?.step(1)}><ChevronRight className="size-5" /></Button></div>
       </div>
-      <Button asChild size="lg" className={cn("mt-5 w-full sm:w-auto", onDark.primary)}><a href={`#${card.slug}`}>See what {card.name} covers<ArrowDown /></a></Button>
+      <Button asChild size="lg" className={cn("mt-5 w-full sm:w-auto", onDark.primary)}><a href={`#${card.slug}`}>{card.name.length > 14 ? "See this course" : `See what ${card.name} covers`}<ArrowDown /></a></Button>
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default async function NoticesPage() {
   return (
     <>
       <JsonLd items={[trail(["Notices", "/notices"])]} />
-      <PageHeader title="Notices" visual={<NoticeBoard notice={newest} />}><p>Batch dates, holidays and exam news from the centre.</p></PageHeader>
+      <PageHeader behind title="Notices" visual={<NoticeBoard notice={newest} />}><p>Batch dates, holidays and exam news from the centre.</p></PageHeader>
       <div className="shell py-12 lg:py-20">{notices.length ? <Reveal className="divide-y">{notices.map((notice) => (
         <article key={notice.id}>
           <Link href={`/notices/${notice.slug}`} className="group flex items-start gap-4 py-7 sm:gap-8 lg:py-9">

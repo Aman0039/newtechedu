@@ -1,16 +1,17 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { changePassword, checkCredentials, endSession, requireAdmin, startSession } from "@/lib/auth";
 import { MAX_PDF_BYTES } from "@/lib/constants";
+import { refresh } from "@/lib/refresh";
 import { allowRequest } from "@/lib/request";
-import { invalid, noticeInput, passwordInput, profileInput, questionInput, resourceInput, type ActionResult, type Notice, type Question, type Resource } from "@/lib/schemas";
+import { courseInput, invalid, noticeInput, passwordInput, profileInput, questionInput, resourceInput, type ActionResult, type Course, type Notice, type Question, type Resource } from "@/lib/schemas";
 import { ConflictError, getStore, StorageUnavailableError } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
-import { noticesDoc, profileDoc, questionsDoc, resourcesDoc } from "./content";
+import { coursesDoc, noticesDoc, profileDoc, questionsDoc, resourcesDoc } from "./content";
+import type { CourseBook } from "./courses";
 import { deleteLead, setLeadStatus } from "./leads";
 import { clearProblems, markProblem, messageOf, recordProblem } from "./logs";
 import { inspectPdf } from "./pdf-files";
@@ -18,6 +19,11 @@ import { areas, markStates, type Area, type MarkState } from "./problems";
 import { topicSlugs } from "./topics";
 
 class UserError extends Error {}
+
+/** Changes a document and shows it on the website. A save can be stored and still end in an error, so the website is refreshed then too. */
+async function change<T>(doc: { tag: string; update: (work: (current: T) => T) => Promise<unknown> }, work: (current: T) => T) {
+  try { await doc.update(work); } finally { refresh(doc.tag); }
+}
 
 /** Every admin action goes through here, so none can skip the session check. */
 async function asAdmin<T>(work: () => Promise<T>): Promise<ActionResult<T>> {
@@ -77,7 +83,7 @@ export async function saveNotice(input: z.input<typeof noticeInput>) {
     const { updatedAt: openedAt, id: givenId, ...value } = noticeInput.parse(input);
     const now = new Date().toISOString();
     const id = givenId ?? randomUUID();
-    await noticesDoc.update((list) => {
+    await change(noticesDoc, (list) => {
       const old = list.find((entry) => entry.id === id);
       const firstPublish = value.status === "published" && old?.status !== "published";
       const base = slugify(value.title) || "notice";
@@ -86,11 +92,10 @@ export async function saveNotice(input: z.input<typeof noticeInput>) {
       // One pinned notice at a time: the bar at the top of the site has room for one.
       return place(next.pinned ? list.map((entry) => (entry.pinned && entry.id !== id ? { ...entry, pinned: false } : entry)) : list, next, openedAt);
     });
-    updateTag(noticesDoc.tag);
   });
 }
 export async function deleteNotice(id: string) {
-  return asAdmin(async () => { await noticesDoc.update((list) => without(list, String(id))); updateTag(noticesDoc.tag); });
+  return asAdmin(async () => { await change(noticesDoc, (list) => without(list, String(id))); });
 }
 
 export async function saveQuestion(input: z.input<typeof questionInput>) {
@@ -98,15 +103,13 @@ export async function saveQuestion(input: z.input<typeof questionInput>) {
     const { updatedAt: openedAt, id: givenId, ...value } = questionInput.parse(input);
     const next: Question = { ...value, id: givenId ?? randomUUID(), updatedAt: new Date().toISOString() };
     const doc = questionsDoc(value.topic);
-    await doc.update((list) => place(list, next, openedAt));
-    updateTag(doc.tag);
+    await change(doc, (list) => place(list, next, openedAt));
   });
 }
 export async function deleteQuestion(topic: string, id: string) {
   return asAdmin(async () => {
     const doc = questionsDoc(z.enum(topicSlugs).parse(topic));
-    await doc.update((list) => without(list, String(id)));
-    updateTag(doc.tag);
+    await change(doc, (list) => without(list, String(id)));
   });
 }
 
@@ -123,28 +126,86 @@ export async function saveResource(input: z.input<typeof resourceInput>) {
     }
     const id = givenId ?? `${slugify(value.title) || "pdf"}-${randomUUID().slice(0, 6)}`;
     let replaced: string | undefined;
-    await resourcesDoc.update((list) => {
+    await change(resourcesDoc, (list) => {
       const old = list.find((entry) => entry.id === id);
       const current = details ?? (old && { file: old.file, pages: old.pages, bytes: old.bytes });
       if (!current) throw new UserError("Choose a PDF to upload.");
       replaced = old && old.file !== current.file ? old.file : undefined;
       return place(list, { id, ...value, ...current, updatedAt: new Date().toISOString() }, openedAt);
     });
-    updateTag(resourcesDoc.tag);
     if (replaced?.startsWith("files/")) await getStore().remove(replaced).catch(() => undefined);
   });
 }
 export async function deleteResource(id: string) {
   return asAdmin(async () => {
     let file: string | undefined;
-    await resourcesDoc.update((list) => { file = list.find((entry) => entry.id === id)?.file; return without(list, String(id)); });
-    updateTag(resourcesDoc.tag);
+    await change(resourcesDoc, (list) => { file = list.find((entry) => entry.id === id)?.file; return without(list, String(id)); });
     if (file?.startsWith("files/")) await getStore().remove(file).catch(() => undefined);
   });
 }
 
+/** Every change to the courses goes through here. The enquiry form asks for a course, so one always stays published. */
+async function changeCourses(work: (book: CourseBook) => CourseBook) {
+  await change(coursesDoc, (book) => {
+    const next = work(book);
+    if (!next.courses.some((course) => course.status === "published")) throw new UserError("Keep at least one course published. The enquiry form needs it.");
+    return next;
+  });
+}
+const removePhoto = async (photo: string | undefined) => { if (photo) await getStore().remove(photo.replace("/media/", "files/images/")).catch(() => undefined); };
+/** A photo is uploaded before its course is saved. When the course is refused, the photo goes too, unless a stored course has it. */
+async function dropUnusedPhoto(photo: string) {
+  if (photo && !(await coursesDoc.fresh()).courses.some((course) => course.photo === photo)) await removePhoto(photo);
+}
+
+export async function saveCourse(input: z.input<typeof courseInput>) {
+  return asAdmin(async () => {
+    const { updatedAt: openedAt, id: givenId, ...value } = courseInput.parse(input);
+    const id = givenId ?? randomUUID();
+    let replaced: string | undefined;
+    const work = (book: CourseBook) => {
+      const old = book.courses.find((entry) => entry.id === id), others = book.courses.filter((entry) => entry.id !== id);
+      if (others.some((entry) => entry.name.toLowerCase() === value.name.toLowerCase())) throw new z.ZodError([{ code: "custom", path: ["name"], message: "Another course has this name", input: undefined }]);
+      // The address stays when a course is renamed, so links people have shared still work.
+      const base = slugify(value.name.replaceAll("+", " plus ")) || "course";
+      const next: Course = { ...value, id, slug: old?.slug ?? (others.some((entry) => entry.slug === base) ? `${base}-${id.slice(0, 6)}` : base), updatedAt: new Date().toISOString() };
+      replaced = old && old.photo !== next.photo ? old.photo : undefined;
+      if (!old && !openedAt) return { ...book, courses: [...book.courses, next] }; // A new course goes last.
+      return { ...book, courses: place(book.courses, next, openedAt) };
+    };
+    try { await changeCourses(work); } catch (error) {
+      if (error instanceof z.ZodError || error instanceof UserError || error instanceof ConflictError) await dropUnusedPhoto(value.photo).catch(() => undefined);
+      throw error;
+    }
+    await removePhoto(replaced);
+  });
+}
+export async function deleteCourse(id: string) {
+  return asAdmin(async () => {
+    let photo: string | undefined;
+    await changeCourses((book) => { photo = book.courses.find((entry) => entry.id === id)?.photo; return { ...book, courses: without(book.courses, String(id)) }; });
+    await removePhoto(photo);
+  });
+}
+export async function moveCourse(id: string, by: number) {
+  return asAdmin(() => changeCourses((book) => {
+    const from = book.courses.findIndex((entry) => entry.id === id), to = from + (by < 0 ? -1 : 1);
+    if (from < 0 || !book.courses[to]) return book;
+    return { ...book, courses: book.courses.with(from, book.courses[to]!).with(to, book.courses[from]!) };
+  }));
+}
+/** The main switch for prices, or with an id the switch of one course. */
+export async function showPrices(show: boolean, id?: string) {
+  return asAdmin(() => changeCourses((book) => {
+    const on = z.boolean().parse(show);
+    if (id === undefined) return { ...book, showPrices: on };
+    if (!book.courses.some((entry) => entry.id === id)) throw new UserError("This item was deleted in another window.");
+    return { ...book, courses: book.courses.map((entry) => (entry.id === id ? { ...entry, showPrice: on, updatedAt: new Date().toISOString() } : entry)) };
+  }));
+}
+
 export async function saveProfile(input: z.input<typeof profileInput>) {
-  return asAdmin(async () => { const value = profileInput.parse(input); await profileDoc.update(() => value); updateTag(profileDoc.tag); });
+  return asAdmin(async () => { const value = profileInput.parse(input); await change(profileDoc, () => value); });
 }
 
 export async function changeLeadStatus(id: string, status: string) {

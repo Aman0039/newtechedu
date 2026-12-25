@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { courseNames } from "@/features/courses";
+import { drawingSlugs, goalNames } from "@/features/courses";
 import { topicSlugs } from "@/features/topics";
 import { cleanPhone, PHONE_HELP } from "./phone";
 
@@ -15,14 +15,17 @@ export const phoneSchema = z.string().transform((value, context) => {
 const nameSchema = z.string().trim().min(2, "Enter your full name").max(80, "Name must be 80 characters or fewer").regex(/^[^<>{}[\]\\/@#0-9]+$/, "Enter your name using letters only");
 const optionalEmail = z.union([z.literal(""), z.email("Enter an email like name@example.com").max(120)]).default("");
 
+/** Any plain words. A course may be renamed or removed while a visitor has the form open, and that enquiry must still arrive. */
+const courseChoice = (help: string) => z.string({ error: help }).trim().min(1, help).max(60, help).regex(/^[^<>{}[\]\\]+$/, help);
+
 export const enquirySchema = z.object({
   name: nameSchema, phone: phoneSchema, email: optionalEmail,
-  course: z.enum(courseNames, { error: "Choose a course" }),
+  course: courseChoice("Choose a course"),
   website: z.string().default(""),
 });
 export const pdfRequestSchema = z.object({
   name: nameSchema, phone: phoneSchema, email: optionalEmail,
-  course: z.enum([...courseNames, "Not sure yet"], { error: "Choose a course, or “Not sure yet”" }),
+  course: courseChoice("Choose a course, or “Not sure yet”"),
   consent: z.literal("on", { error: "Please agree before downloading" }),
   website: z.string().default(""),
   resourceId: z.string().min(1).max(80),
@@ -55,6 +58,25 @@ export const resourceInput = z.object({
   file: z.string().max(200).optional(), updatedAt: z.string().optional(),
 });
 export interface Resource { id: string; title: string; description: string; contents?: string[]; file: string; pages: number; bytes: number; status: "draft" | "published"; updatedAt: string }
+
+const optionalLine = (max: number, label: string) => z.string().trim().max(max, `${label} must be ${max} characters or fewer`).default("");
+const rupeeAmount = z.number({ error: "Enter an amount in rupees, such as 6000" }).int("Use whole rupees, without paise").min(1, "Enter an amount above zero").max(999_999, "This amount is too large").nullable();
+export const courseInput = z.object({
+  id: z.string().max(80).optional(),
+  name: oneLine(30, "Name").regex(/^[^<>{}[\]\\]+$/, "Use only letters, numbers and simple signs").refine((name) => name.toLowerCase() !== "not sure yet", "Choose another name"),
+  long: optionalLine(60, "Full name"), short: oneLine(30, "Short line"), badge: optionalLine(14, "Label"),
+  duration: z.string().regex(/^[1-9]\d{0,2} (day|week|month|year)s?$/, "Enter a number, such as 3"),
+  description: oneLine(200, "Description"), suits: oneLine(200, "Who it suits"), career: oneLine(300, "Where it can lead"),
+  topics: z.array(z.object({ name: oneLine(60, "Each topic"), note: optionalLine(160, "Each explanation") })).min(1, "Write at least one topic").max(12, "List up to 12 topics"),
+  goals: z.array(z.enum(goalNames)), practice: z.union([z.literal(""), z.enum(topicSlugs)]),
+  /** The drawing, and the photo that takes its place when there is one. */
+  art: z.enum(drawingSlugs), photo: z.string().regex(/^(?:|\/media\/[a-f0-9-]{36}\.webp)$/, "Upload the photo again"),
+  /** The original price, and the lower one that takes its place during an offer. */
+  price: rupeeAmount, offerPrice: rupeeAmount, priceNote: optionalLine(60, "Note"), showPrice: z.boolean(),
+  home: z.boolean(), status, updatedAt: z.string().optional(),
+}).refine((course) => course.offerPrice === null || course.price !== null, { path: ["offerPrice"], message: "Empty this too, or enter the original price" })
+  .refine((course) => course.offerPrice === null || course.price === null || course.offerPrice < course.price, { path: ["offerPrice"], message: "The offer price must be lower than the original price" });
+export type Course = Required<z.infer<typeof courseInput>> & { slug: string };
 
 export const profileInput = z.object({
   name: oneLine(80, "Name"), title: oneLine(80, "Title"), bio: oneLine(300, "Details"),

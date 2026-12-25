@@ -1,0 +1,416 @@
+{
+  "showPrices": true,
+  "courses": [
+    {
+      "id": "adca-plus",
+      "slug": "adca-plus",
+      "name": "ADCA+",
+      "long": "Advanced Diploma in Computer Applications",
+      "short": "Office and Tally",
+      "duration": "12 months",
+      "badge": "Popular",
+      "description": "Advanced Diploma in Computer Applications with strong practical and career-oriented skills.",
+      "suits": "You want one longer course that covers office work, accounts with Tally, and the basics of design.",
+      "career": "Build a strong foundation for office administration, accounting roles, computer operator jobs and higher professional IT courses.",
+      "topics": [
+        {
+          "name": "Computer Fundamentals",
+          "note": "The parts of a computer, what each one does, and how files and folders are kept."
+        },
+        {
+          "name": "Windows Operating System",
+          "note": "The program that runs the computer: the desktop, windows, settings and installing software."
+        },
+        {
+          "name": "MS Word & Excel",
+          "note": "Word is for letters and documents. Excel is for tables, sums and lists."
+        },
+        {
+          "name": "Internet & Cyber Awareness",
+          "note": "Using the internet with care: strong passwords, false links and online fraud."
+        },
+        {
+          "name": "DTP & Designing Basics",
+          "note": "Putting text and pictures together on a page that looks clear and tidy."
+        },
+        {
+          "name": "Tally with GST",
+          "note": "Keeping accounts on the computer, with the tax on each bill included."
+        }
+      ],
+      "goals": [
+        "Work in an office",
+        "Work in accounts"
+      ],
+      "practice": "computer-basics",
+      "art": "adca-plus",
+      "photo": "",
+      "price": null,
+      "offerPrice": null,
+      "priceNote": "",
+      "showPrice": true,
+      "home": true,
+      "status": "published",
+      "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    {
+      "id": "dca",
+      "slug": "dca",
+      "name": "DCA",
+      "long": "Diploma in Computer Applications",
+      "short": "Essential office skills",
+      "duration": "6 months",
+      "badge": "",
+      "description": "Diploma in Computer Applications focused on essential computer and office skills.",
+      "suits": "You are starting out and want the everyday office programs in one course.",
+      "career": "Suitable for entry-level office jobs, data entry roles, and as a stepping stone toward advanced computer courses.",
+      "topics": [
+        {
+          "name": "Computer Fundamentals",
+          "note": "The parts of a computer, what each one does, and how files and folders are kept."
+        },
+        {
+          "name": "Windows OS",
+          "note": "The program that runs the computer: the desktop, windows, settings and files."
+        },
+        {
+          "name": "MS Word",
+          "note": "For letters, applications, reports and any page you want to print."
+        },
+        {
+          "name": "MS Excel",
+          "note": "For tables, bills, mark sheets and sums that work themselves out with formulas."
+        },
+        {
+          "name": "PowerPoint",
+          "note": "For slides you can show to a class, a customer or a meeting."
+        },
+        {
+          "name": "Internet Usage",
+          "note": "Browsers, search, email and downloads, used safely."
+        }
+      ],
+      "goals": [
+        "Start from zero",
+        "Work in an office"
+      ],
+      "practice": "ms-office",
+      "art": "dca",
+      "photo": "",
+      "price": null,
+      "offerPrice": null,
+      "priceNote": "",
+      "showPrice": true,
+      "home": false,
+      "status": "published",
+      "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    {
+      "id": "tally-gst",
+      "slug": "tally-gst",
+      "name": "Tally & GST",
+      "long": "",
+      "short": "Accounting and tax",
+      "duration": "6 months",
+      "badge": "Featured",
+      "description": "Complete Tally and GST course for accounting and taxation.",
+      "suits": "You want to work in accounts, or keep the books of a shop or small business.",
+      "career": "Prepare for careers in accounting, taxation, GST assistance, or independent bookkeeping and consultancy work.",
+      "topics": [
+        {
+          "name": "Accounting Fundamentals",
+          "note": "Money in, money out, debit and credit: the rules behind every account book."
+        },
+        {
+          "name": "Tally Prime Basics",
+          "note": "The accounting program many Indian businesses use: making a company and moving around the screens."
+        },
+        {
+          "name": "Ledger & Voucher Entry",
+          "note": "A ledger is the account of one person or item. A voucher records one payment, sale or purchase."
+        },
+        {
+          "name": "Inventory Management",
+          "note": "Keeping count of goods: what came in, what was sold and what is left."
+        },
+        {
+          "name": "GST Configuration",
+          "note": "Setting up tax rates and codes, so each bill shows the right tax."
+        },
+        {
+          "name": "GST Returns Filing",
+          "note": "The regular reports of sales and tax that a registered business sends to the government."
+        }
+      ],
+      "goals": [
+        "Work in accounts"
+      ],
+      "practice": "tally-gst",
+      "art": "tally-gst",
+      "photo": "",
+      "price": null,
+      "offerPrice": null,
+      "priceNote": "",
+      "showPrice": true,
+      "home": true,
+      "status": "published",
+      "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    {
+      "id": "dtp",
+      "slug": "dtp",
+      "name": "DTP",
+      "long": "Desktop Publishing",
+      "short": "Posters and print",
+      "duration": "3 months",
+      "badge": "",
+      "description": "Desktop Publishing course using professional design tools.",
+      "suits": "You enjoy design and want to make posters, banners and printed pages.",
+      "career": "Opens opportunities in graphic design, the printing industry, advertising agencies and freelance creative work.",
+      "topics": [
+        {
+          "name": "PageMaker",
+          "note": "A page layout program used for books, forms and leaflets."
+        },
+        {
+          "name": "Adobe Photoshop",
+          "note": "For editing photos: colours, backgrounds and repairs."
+        },
+        {
+          "name": "CorelDRAW",
+          "note": "For drawing logos, cards and banners that stay sharp at any size."
+        },
+        {
+          "name": "Page Layout Design",
+          "note": "Where to put headings, text and pictures so a page is easy to read."
+        },
+        {
+          "name": "Banner & Poster Design",
+          "note": "Large designs that people understand from a distance."
+        },
+        {
+          "name": "Print Media Basics",
+          "note": "Paper sizes, colours and getting a file ready for the printing press."
+        }
+      ],
+      "goals": [
+        "Design and print"
+      ],
+      "practice": "",
+      "art": "dtp",
+      "photo": "",
+      "price": null,
+      "offerPrice": null,
+      "priceNote": "",
+      "showPrice": true,
+      "home": true,
+      "status": "published",
+      "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    {
+      "id": "gst",
+      "slug": "gst",
+      "name": "GST",
+      "long": "Goods and Services Tax",
+      "short": "Bills and returns",
+      "duration": "3 months",
+      "badge": "",
+      "description": "Complete GST course for tax compliance and accounting.",
+      "suits": "You already know some accounting and want to learn GST bills and returns.",
+      "career": "Ideal for roles in taxation, compliance management and accounting firms, or as a self-employed GST advisor.",
+      "topics": [
+        {
+          "name": "GST Fundamentals",
+          "note": "What GST is, who pays it, and the difference between CGST, SGST and IGST."
+        },
+        {
+          "name": "GST Registration",
+          "note": "Who needs a GST number and which details are asked for."
+        },
+        {
+          "name": "GST Rates & HSN Codes",
+          "note": "How goods are grouped by code, and how the code decides the rate of tax."
+        },
+        {
+          "name": "GST Invoicing",
+          "note": "What a proper tax bill must show."
+        },
+        {
+          "name": "GST Accounting",
+          "note": "Recording tax on sales and purchases, and input tax credit."
+        },
+        {
+          "name": "GST Returns Filing",
+          "note": "The regular reports of sales and tax that a registered business sends to the government."
+        }
+      ],
+      "goals": [
+        "Work in accounts"
+      ],
+      "practice": "tally-gst",
+      "art": "gst",
+      "photo": "",
+      "price": null,
+      "offerPrice": null,
+      "priceNote": "",
+      "showPrice": true,
+      "home": false,
+      "status": "published",
+      "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    {
+      "id": "ccc",
+      "slug": "ccc",
+      "name": "CCC",
+      "long": "",
+      "short": "Computer basics",
+      "duration": "3 months",
+      "badge": "",
+      "description": "Basic computer literacy program for digital and office skills.",
+      "suits": "You have never used a computer, or want to feel sure of the basics first.",
+      "career": "Helps qualify for jobs that need basic computer knowledge and forms a base for higher computer certifications.",
+      "topics": [
+        {
+          "name": "Computer Fundamentals",
+          "note": "The parts of a computer, what each one does, and how files and folders are kept."
+        },
+        {
+          "name": "Operating System Basics",
+          "note": "The software that runs a computer and lets you open programs, save files and change settings."
+        },
+        {
+          "name": "MS Office Basics",
+          "note": "First steps in Word, Excel and PowerPoint, the programs most offices use."
+        },
+        {
+          "name": "Internet & Email",
+          "note": "Finding information online, and writing and answering email."
+        },
+        {
+          "name": "Digital Payments",
+          "note": "How UPI, cards and net banking work, and what to check before you pay."
+        },
+        {
+          "name": "Cyber Security Awareness",
+          "note": "Strong passwords, false calls and links, and how to keep your accounts safe."
+        }
+      ],
+      "goals": [
+        "Start from zero"
+      ],
+      "practice": "computer-basics",
+      "art": "ccc",
+      "photo": "",
+      "price": null,
+      "offerPrice": null,
+      "priceNote": "",
+      "showPrice": true,
+      "home": true,
+      "status": "published",
+      "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    {
+      "id": "ms-office",
+      "slug": "ms-office",
+      "name": "MS Office",
+      "long": "",
+      "short": "Word and Excel",
+      "duration": "3 months",
+      "badge": "",
+      "description": "Master Microsoft Office tools for professional office work.",
+      "suits": "You can already use a computer and want to be quicker in Word, Excel and PowerPoint.",
+      "career": "Improves employability in office administration, documentation roles and corporate support positions.",
+      "topics": [
+        {
+          "name": "MS Word",
+          "note": "For letters, applications, reports and any page you want to print."
+        },
+        {
+          "name": "MS Excel",
+          "note": "For tables, bills, mark sheets and sums that work themselves out with formulas."
+        },
+        {
+          "name": "MS PowerPoint",
+          "note": "For slides you can show to a class, a customer or a meeting."
+        },
+        {
+          "name": "Mail Merge",
+          "note": "One letter, many names: Word fills in each person’s details for you."
+        },
+        {
+          "name": "Charts & Data Analysis",
+          "note": "Turning a table into a picture, and finding the answer in a long list."
+        },
+        {
+          "name": "Office Productivity Skills",
+          "note": "Shortcuts, templates and habits that save time every day."
+        }
+      ],
+      "goals": [
+        "Work in an office"
+      ],
+      "practice": "ms-office",
+      "art": "ms-office",
+      "photo": "",
+      "price": null,
+      "offerPrice": null,
+      "priceNote": "",
+      "showPrice": true,
+      "home": false,
+      "status": "published",
+      "updatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    {
+      "id": "typing",
+      "slug": "typing",
+      "name": "Typing",
+      "long": "",
+      "short": "English and Hindi",
+      "duration": "3 months",
+      "badge": "",
+      "description": "Professional English and Hindi computer typing course.",
+      "suits": "You are getting ready for a typing test, a clerk’s job or data entry work.",
+      "career": "Suitable for clerical jobs, data entry work, government exams and freelance typing opportunities.",
+      "topics": [
+        {
+          "name": "Keyboard Fundamentals",
+          "note": "Where each finger rests and which keys it presses."
+        },
+        {
+          "name": "English Typing",
+          "note": "Typing English without looking at the keys."
+        },
+        {
+          "name": "Hindi Typing",
+          "note": "Typing Hindi on a computer keyboard."
+        },
+        {
+          "name": "Speed Improvement",
+          "note": "Regular timed practice to raise your words per minute."
+        },
+        {
+          "name": "Accuracy Training",
+          "note": "Fewer mistakes, because a mistake costs more time than a slow key."
+        },
+        {
+          "name": "Typing Tests",
+          "note": "Practice against the clock, the way typing exams work."
+        }
+      ],
+      "goals": [
+        "Start from zero",
+        "Pass a typing test"
+      ],
+      "practice": "",
+      "art": "typing",
+      "photo": "",
+      "price": null,
+      "offerPrice": null,
+      "priceNote": "",
+      "showPrice": true,
+      "home": false,
+      "status": "published",
+      "updatedAt": "2026-12-25T00:00:00.000Z"
+    }
+  ]
+}

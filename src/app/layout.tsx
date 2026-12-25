@@ -9,7 +9,7 @@ const mukta = Mukta({ subsets: ["latin"], weight: ["400", "600"], variable: "--f
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.fullName} | ADCA, DCA, Tally & GST courses`, template: `%s | ${site.name}` },
+  title: { default: `${site.fullName}, Daudnagar`, template: `%s | ${site.name}` },
   description: site.description,
   openGraph: { type: "website", siteName: site.fullName, locale: "en_IN" },
   twitter: { card: "summary_large_image" },

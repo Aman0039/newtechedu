@@ -12,11 +12,11 @@ const features = () => new Promise<void>((start) => signs.forEach((sign) => wind
 const onHash = (update: () => void) => { window.addEventListener("hashchange", update); return () => window.removeEventListener("hashchange", update); };
 
 /** Choosing a goal slides its courses to the front. The rest stay below, so nothing is ever hidden. */
-export function CourseFinder({ courses, goals }: { courses: { name: string; slug: string; card: ReactNode }[]; goals: { label: string; courses: string[] }[] }) {
+export function CourseFinder({ courses, goals }: { courses: { slug: string; card: ReactNode }[]; goals: { label: string; courses: string[] }[] }) {
   const [goal, setGoal] = useState("");
   const linked = useSyncExternalStore(onHash, () => window.location.hash.slice(1), () => ""); // The course a link brought the visitor to.
   const fits = goals.find((item) => item.label === goal)?.courses ?? [];
-  const ordered = [...fits.map((name) => courses.find((course) => course.name === name)!), ...courses.filter((course) => !fits.includes(course.name))];
+  const ordered = [...fits.map((slug) => courses.find((course) => course.slug === slug)!), ...courses.filter((course) => !fits.includes(course.slug))];
   return (
     <LazyMotion features={features} strict>
       <MotionConfig reducedMotion="user" transition={{ type: "spring", bounce: 0.08, duration: 0.85 }}>
@@ -33,11 +33,11 @@ export function CourseFinder({ courses, goals }: { courses: { name: string; slug
               ))}
             </div>
           </fieldset>
-          <p role="status" className="mt-5 text-lg text-muted-foreground">{!goal ? `All ${courses.length} courses are below.` : fits.length === 1 ? "1 course fits this goal and comes first." : `${fits.length} courses fit this goal and come first.`}</p>
+          <p role="status" className="mt-5 text-lg text-muted-foreground">{!goal ? courses.length === 1 ? "Our course is below." : `All ${courses.length} courses are below.` : fits.length === 1 ? "1 course fits this goal and comes first." : `${fits.length} courses fit this goal and come first.`}</p>
           {/* The browser must not scroll along with a card that moves away. The page already leaves room for the menu bar above a linked course. */}
           <ul className="mt-8 grid gap-6 [overflow-anchor:none] lg:grid-cols-2">
-            {ordered.map(({ name, slug, card }) => {
-              const fit = fits.includes(name);
+            {ordered.map(({ slug, card }) => {
+              const fit = fits.includes(slug);
               return (
                 <m.li key={slug} id={slug} layout="position" className={cn("relative min-w-0 rounded-xl", fit ? "z-10 ring-2 ring-primary" : slug === linked && "ring-2 ring-ring")}>
                   {fit && <p className="pop-node absolute -top-4 left-5 z-10 flex items-center gap-1.5 rounded-full bg-primary py-1 pl-2 pr-3.5 font-semibold text-white"><DrawnMark className="size-5 text-white" />Fits your goal</p>}

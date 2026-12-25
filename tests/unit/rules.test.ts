@@ -1,16 +1,16 @@
 import { expect, test } from "vitest";
+import courseBook from "@content/seed/courses.json";
 import questions from "@content/seed/questions.json";
 import resources from "@content/seed/resources.json";
 import notices from "@content/seed/notices.json";
 import { buildReport, eventKey, monthsBetween, parseEventKey, type ActivityEvent } from "@/features/analytics";
 import { cleanNumber, formatIssueDate, maskName, pickCertificate } from "@/features/certificates";
 import { drill, type Person } from "@/features/drill";
-import { courses, goals } from "@/features/courses";
-import { topicNotes } from "@/features/course-topics";
+import { goalsOf, headline, homeCourses, isoDuration, named, publicCourses, readTopics, rupees, writeTopics, type CourseBook } from "@/features/courses";
 import { adviceFor, areas, groupProblems, scrub, type Area } from "@/features/problems";
 import { topicSlugs } from "@/features/topics";
 import { condense, niceMax, smoothLine } from "@/lib/chart";
-import { enquirySchema, phoneSchema, questionInput } from "@/lib/schemas";
+import { courseInput, enquirySchema, phoneSchema, questionInput } from "@/lib/schemas";
 import { slugify } from "@/lib/utils";
 
 test.each(["9876543210", "+919876543210", "919876543210", "09876543210", "98765 43210", "+91 98765-43210"])("accepts the phone number %s", (value) => expect(phoneSchema.parse(value)).toBe("+919876543210"));
@@ -19,7 +19,7 @@ test("long and Hindi names are fine, markup is not", () => {
   const base = { phone: "9876543210", email: "", course: "DCA" };
   for (const name of ["Venkatanarasimharajuvaripeta Subramaniam", "सतीश पाठक", "Md. O'Neil-Khan"]) expect(enquirySchema.safeParse({ ...base, name }).success).toBe(true);
   expect(enquirySchema.safeParse({ ...base, name: "<b>x</b>" }).success).toBe(false);
-  expect(enquirySchema.safeParse({ ...base, name: "Asha", course: "Hacking" }).success).toBe(false);
+  expect(enquirySchema.safeParse({ ...base, name: "Asha", course: "<b>DCA</b>" }).success).toBe(false);
 });
 
 test.each(["A", "1 OR 1=1", "A = A", "12.5", "-12345", "123", "", "1234567890123"])("certificate input '%s' never reaches the sheet", (value) => expect(cleanNumber(value)).toBeNull());
@@ -98,10 +98,40 @@ test("choosing part of a chart finds exactly what is behind it", () => {
   expect(look({ status: "closed" })).toEqual(["b", 0, 0, 0, 0]);
 });
 
-test("every course page has all its words", () => {
-  for (const course of courses) for (const topic of course.topics) expect(topicNotes[topic], `${course.name}: ${topic}`).toBeTruthy();
-  for (const goal of goals) for (const name of goal.courses) expect(courses.some((course) => course.name === name), name).toBe(true);
-  expect(new Set(courses.map((course) => course.slug)).size).toBe(courses.length);
+const book = courseBook as CourseBook;
+test("every starter course is valid and complete", () => {
+  for (const course of book.courses) {
+    expect(courseInput.safeParse(course).error, course.name).toBeUndefined();
+    for (const topic of course.topics) expect(topic.note, `${course.name}: ${topic.name}`).toBeTruthy();
+    expect(course.goals.length, course.name).toBeGreaterThan(0);
+  }
+  expect(goalsOf(book.courses)).toHaveLength(5);
+  expect(new Set(book.courses.map((course) => course.slug)).size).toBe(book.courses.length);
+  expect(homeCourses(book.courses).map((course) => course.name).sort()).toEqual(["ADCA+", "CCC", "DTP", "Tally & GST"]);
+});
+test("a hidden price or a draft never leaves the server", () => {
+  const [first, second, third] = book.courses;
+  const courses = [{ ...first!, price: 71234, offerPrice: 61234, priceNote: "Secret note" }, { ...second!, price: 62345, showPrice: false }, { ...third!, price: 63456, status: "draft" as const }];
+  const open = publicCourses({ showPrices: true, courses });
+  expect(open).toHaveLength(2);
+  expect(open[0]!.fee).toEqual({ original: 71234, offer: 61234, note: "Secret note" });
+  expect(JSON.stringify(open)).not.toMatch(/62345|63456/);
+  expect(JSON.stringify(publicCourses({ showPrices: false, courses }))).not.toMatch(/6\d{4}|71234|Secret/);
+});
+test("course prices, lengths and topics are read as they were meant", () => {
+  const course = book.courses[0]!, wrong = (change: object) => courseInput.safeParse({ ...course, ...change }).error?.issues[0]?.path[0];
+  expect(wrong({ price: 8000, offerPrice: 6000 })).toBeUndefined();
+  expect(wrong({ price: 6000, offerPrice: 6000 })).toBe("offerPrice");
+  expect(wrong({ offerPrice: 6000 })).toBe("offerPrice");
+  expect(courseInput.safeParse({ ...book.courses[0], offerPrice: 6000 }).error!.issues.map((issue) => issue.message)).toEqual(["Empty this too, or enter the original price"]);
+  for (const price of [0, -5, 99.5, NaN, 1e7]) expect(wrong({ price }), String(price)).toBe("price");
+  for (const duration of ["3 months", "1 year", "45 days"]) expect(wrong({ duration }), duration).toBeUndefined();
+  for (const duration of [" months", "0 months", "three months"]) expect(wrong({ duration }), duration).toBe("duration");
+  expect(wrong({ photo: "https://evil.example/x.webp" })).toBe("photo");
+  expect(wrong({ topics: [] })).toBe("topics");
+  expect(readTopics("MS Word: For letters: and more\n\n  Typing  \n")).toEqual([{ name: "MS Word", note: "For letters: and more" }, { name: "Typing", note: "" }]);
+  expect(readTopics(writeTopics(course.topics))).toEqual(course.topics);
+  expect([rupees(6000), rupees(125000), isoDuration("3 months"), isoDuration("1 year")]).toEqual(["₹6,000", "₹1,25,000", "P3M", "P1Y"]);
 });
 
 test("logs keep the problem and drop what a visitor typed", () => {
@@ -117,4 +147,13 @@ test("logs keep the problem and drop what a visitor typed", () => {
   expect(seen("acknowledged", 2)).toMatchObject({ state: "acknowledged", times: 2 });
   for (const area of Object.keys(areas) as Area[]) expect(adviceFor({ area, message: "anything" }).length, area).toBeGreaterThan(20);
   expect(adviceFor({ area: "email", message: "(412): Gmail_API: Invalid grant" })).toContain("reconnect");
+});
+
+test("the words on the home page name only courses that are taught", () => {
+  const { courses } = courseBook as CourseBook, only = (...names: string[]) => courses.filter((course) => names.includes(course.name));
+  expect(headline(courses)).toEqual(["ADCA", "DCA", "Tally", "GST", "MS Office"]);
+  expect(headline(courses.filter((course) => course.name !== "DCA"))).toEqual(["ADCA", "Tally", "GST", "MS Office"]);
+  expect(headline(only("DTP", "Typing", "DCA"))).toEqual(["DCA", "DTP", "Typing"]);
+  expect(named(courses, 10)).toBe("ADCA+, DCA");
+  expect(named([{ name: "Computer Hardware & Networking" }], 10)).toBe("Computer Hardware & Networking");
 });

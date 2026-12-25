@@ -59,8 +59,8 @@
 @media (width >= 64rem) { .journey-grid { --art: 56%; gap: 1.75rem 2.5rem; align-items: center; grid-template: "head head" auto "steps art" auto / minmax(0, 1fr) var(--art); } .journey-grid > :first-child { padding-right: 18rem; } .journey-grid > [data-steps] { height: 100%; } .journey-grid > a { grid-area: head; justify-self: end; } }
 @media (width >= 80rem) and (height >= 50rem) { .journey-grid h3 { font-size: 1.375rem; } .journey-grid [data-steps] p { font-size: 1.125rem; } }
 
-/* Phones and tablets: the menu bar floats over the page, so the dark first screen of each page begins behind it. */
-@media (width < 64rem) { #main { padding-top: 5rem; background: linear-gradient(var(--color-ink) 5.1rem, transparent 0); } }
+/* The menu bar floats over the page, so the dark first screen of each page begins behind it. */
+#main { padding-top: 5rem; background: linear-gradient(var(--color-ink) 5.1rem, transparent 0); }
 /* How far the page has been read, along the straight part of the bar. Browsers without this feature show no line. */
 .read-line { display: none; }
 @supports (animation-timeline: scroll()) {
@@ -136,9 +136,9 @@ html:has(.site-menu[open]) { overflow: hidden; }
 }
 /* Set before the first paint when this visitor has already closed the notice. */
 [data-notice-closed] [data-notice-bar] { display: none; }
-/* What stands above the first screen on large screens: the menu bar with its line, and the notice while it is open. */
-:root { --above: calc(4.5rem + 1px); }
-:root:not([data-notice-closed]):has([data-notice-bar]) { --above: calc(8rem + 1px); }
+/* What stands above the words of the first screen: the menu bar, and the notice while it is open. */
+:root { --above: 5rem; }
+:root:not([data-notice-closed]):has([data-notice-bar]) { --above: 8.5rem; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

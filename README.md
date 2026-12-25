@@ -42,6 +42,8 @@ Do these in order. Leave the certificate sheet's settings alone until the last s
 
 ## Admin panel
 
+- **Courses:** add, change, reorder and delete courses. Each has a drawing or a photo, an original price and an optional offer price, which cuts the original with a red line. **Show prices on the website** hides every price at once, and **Hide price** hides one. A hidden price or a draft is never sent to visitors. One course must stay published, because the enquiry form needs it.
+- **When changes appear:** straight away, or within about 10 seconds if a page was being built at that moment (`src/lib/refresh.ts`).
 - **Change the password:** sign in and open **Change password**. The new one is kept in private storage as a hash, works straight away, and signs out every other device. `ADMIN_PASSWORD_HASH` stays as it is.
 - **Forgot the password:** run `npm run admin:password`, replace `ADMIN_PASSWORD_HASH`, and redeploy. A new value there always replaces a password that was changed in the panel.
 - **Backup:** the button at the bottom of the dashboard downloads all content and contacts. It contains personal details, so keep it private.
@@ -52,7 +54,7 @@ Do these in order. Leave the certificate sheet's settings alone until the last s
 | Folder | Contents |
 |---|---|
 | `src/app/(public)`, `src/app/admin`, `src/app/api` | Pages and server routes |
-| `src/features` | Notices, questions, PDFs, contacts, certificates and analytics |
+| `src/features` | Courses, notices, questions, PDFs, contacts, certificates and analytics |
 | `src/lib` | Storage, login, tokens and form rules |
 | `content/seed`, `content/pdfs` | Starter content, used until something is saved in the admin panel |
 | `docs/MASTER-PLAN.md` | The full plan and the reasons behind it |

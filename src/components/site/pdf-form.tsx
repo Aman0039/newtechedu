@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import type { CourseOption } from "@/features/courses";
 import { requestPdf } from "@/features/public-actions";
 import { answerInTime, emailCentre } from "@/lib/email-centre";
 import { reportProblem } from "@/lib/report-problem";
@@ -20,7 +21,7 @@ const steps = [
 ];
 
 /** Three short steps, so the whole form fits on a phone without scrolling. The server checks everything again. */
-export function PdfForm({ id, title, onReady, onBusy }: { id: string; title: string; onReady: (url: string) => void; onBusy: (busy: boolean) => void }) {
+export function PdfForm({ courses, id, title, onReady, onBusy }: { courses: CourseOption[]; id: string; title: string; onReady: (url: string) => void; onBusy: (busy: boolean) => void }) {
   const { form, step, errors, setErrors, go, fail, part } = useFormSteps();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -74,7 +75,7 @@ export function PdfForm({ id, title, onReady, onBusy }: { id: string; title: str
           <TextField id="pdf-name" name="name" label="Full name" autoComplete="name" error={errors.name} />
           <TextField id="pdf-phone" name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" error={errors.phone} />
         </div>
-        <div {...part(1, panel)}><CourseChoice id="pdf-course" error={errors.course} unsure hideLegend /></div>
+        <div {...part(1, panel)}><CourseChoice courses={courses} id="pdf-course" error={errors.course} unsure hideLegend /></div>
         <div {...part(2, panel)}>
           <TextField id="pdf-email" name="email" label="Email (optional)" type="email" autoComplete="email" error={errors.email} />
           <div className="rounded-lg bg-secondary p-3 leading-snug sm:p-4"><label className="flex items-start gap-3"><input type="checkbox" name="consent" aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "pdf-consent-error" : undefined} className="mt-0.5 size-5 shrink-0 accent-primary" /><span>I am 18 or older, and New Tech may contact me about its courses.</span></label><Link href="/privacy" target="_blank" className="ml-8 mt-1.5 inline-block font-semibold text-primary underline underline-offset-4">How we use your details</Link>{errors.consent && <FieldError id="pdf-consent-error">{errors.consent}</FieldError>}</div>
